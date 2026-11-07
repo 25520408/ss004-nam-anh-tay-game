@@ -1,74 +1,74 @@
-# Quy trình Git và đóng góp code
+# Git Workflow & Contribution Guide
 
-Mục tiêu: `main` luôn chạy được, mọi thay đổi đều được xem lại, lịch sử commit dễ đọc.
+Goals: `main` always runs, every change is reviewed, and the history stays easy to read.
 
-## 1. Nhánh
+## 1. Branches
 
-| Nhánh | Vai trò | Ai được gộp vào |
+| Branch | Purpose | Merged by |
 | --- | --- | --- |
-| `main` | Bản ổn định, dùng để nộp và demo | Nhóm trưởng, gộp từ `develop` |
-| `develop` | Nơi gộp code của cả nhóm | Qua Pull Request đã được duyệt |
-| `feat/...`, `fix/...`, `docs/...`, `refactor/...`, `art/...` | Nhánh ngắn cho từng việc | Người làm việc đó |
+| `main` | Stable build used for submissions and demos | Team lead, from `develop` |
+| `develop` | Integration branch for the whole team | Approved pull requests |
+| `feat/...`, `fix/...`, `docs/...`, `refactor/...`, `art/...` | Short-lived branch for one task | The task owner |
 
-**Không push thẳng lên `main` hoặc `develop`.**
+**Never push directly to `main` or `develop`.**
 
-Đặt tên nhánh: `loại/mô-tả-ngắn`, chữ thường, nối bằng gạch ngang. Ví dụ: `feat/khoi-bom`, `fix/xoay-sat-tuong`, `art/menu-chinh`.
+Branch names: `type/short-description`, lowercase, words joined with hyphens. Examples: `feat/bomb-block`, `fix/wall-rotation`, `art/main-menu`.
 
-## 2. Làm một việc từ đầu đến cuối
+## 2. Working on a task
 
 ```bash
 git checkout develop
-git pull                          # lấy code mới nhất
-git checkout -b feat/khoi-bom     # tạo nhánh cho việc của mình
-# ... làm việc, chạy thử ...
+git pull                          # get the latest code
+git checkout -b feat/bomb-block   # create a branch for your task
+# ... make your changes and test them ...
 git add .
-git commit -m "feat: thêm khối bom nổ 3x3"
-git push -u origin feat/khoi-bom  # rồi mở Pull Request vào develop trên GitHub
+git commit -m "feat: add 3x3 bomb block"
+git push -u origin feat/bomb-block   # then open a pull request into develop
 ```
 
-Trước khi mở Pull Request, cập nhật nhánh với `develop` mới nhất:
+Before opening a pull request, bring your branch up to date:
 
 ```bash
 git checkout develop && git pull
-git checkout feat/khoi-bom && git merge develop
+git checkout feat/bomb-block && git merge develop
 ```
 
-## 3. Ghi chú commit (Conventional Commits)
+## 3. Commit messages (Conventional Commits)
 
-Mẫu: `loại: mô tả ngắn bằng tiếng Việt`
+Format: `type: short description`
 
-| Loại | Dùng khi |
+| Type | Use for |
 | --- | --- |
-| `feat` | Thêm tính năng |
-| `fix` | Sửa lỗi |
-| `art` | Thêm hoặc sửa hình ảnh, âm thanh |
-| `docs` | Sửa tài liệu |
-| `refactor` | Viết lại code, không đổi cách chơi |
-| `test` | Thêm hoặc sửa kiểm thử |
-| `chore` | Việc lặt vặt: cấu hình, dọn file |
+| `feat` | A new feature |
+| `fix` | A bug fix |
+| `art` | Adding or changing images or audio |
+| `docs` | Documentation only |
+| `refactor` | Code changes that do not change gameplay |
+| `test` | Adding or updating tests |
+| `chore` | Maintenance: config, cleanup |
 
-Ví dụ: `fix: khối I không xoay được khi sát tường phải`.
+Example: `fix: I-piece cannot rotate next to the right wall`.
 
-## 4. Pull Request
+## 4. Pull requests
 
-1. Mở PR vào `develop`, điền đủ mẫu (làm gì, cách kiểm tra, ảnh chụp nếu đổi giao diện).
-2. Gắn việc tương ứng trên Notion.
-3. **Thanh Duy (QA)** chạy thử nhánh và ghi kết quả vào PR.
-4. **Đông Dương** duyệt code. Cần ít nhất 1 người duyệt.
-5. Gộp bằng **Squash and merge**, rồi xoá nhánh.
+1. Open the pull request into `develop` and fill in the template (what changed, how to test, screenshots for UI changes).
+2. Link the related task on Notion.
+3. **QA (Hoàng Thanh Duy)** tests the branch and records the result in the pull request.
+4. **Team lead (Trịnh Nguyễn Đông Dương)** reviews the code. At least one approval is required.
+5. Merge with **Squash and merge**, then delete the branch.
 
-Một PR chỉ làm một việc. PR nhỏ được duyệt nhanh hơn.
+Keep each pull request to a single task. Small pull requests get reviewed faster.
 
-## 5. Thế nào là "xong" (Definition of Done)
+## 5. Definition of Done
 
-- [ ] Game chạy được, không lỗi mới.
-- [ ] Đã tự chơi thử phần mình sửa.
-- [ ] QA đã kiểm tra và ghi kết quả.
-- [ ] Tài liệu liên quan đã cập nhật (README, GDD nếu đổi luật chơi).
-- [ ] Trạng thái việc trên Notion đã chuyển sang Hoàn thành.
+- [ ] The game runs with no new errors.
+- [ ] You have played through the part you changed.
+- [ ] QA has tested it and recorded the result.
+- [ ] Related docs are updated (README, GDD if the rules changed).
+- [ ] The task is marked as done on Notion.
 
-## 6. Quy tắc chung
+## 6. General rules
 
-- Không đưa mật khẩu, khóa API hay file cá nhân lên kho.
-- File hình ảnh, âm thanh đặt đúng thư mục trong `assets/` và đặt tên theo [docs/ART.md](docs/ART.md).
-- Gặp xung đột (conflict) mà không chắc cách sửa: hỏi trên Slack trước, không tự xoá code của người khác.
+- Never commit passwords, API keys or personal files.
+- Put images and audio in the right folder under `assets/` and name them as described in [docs/ART.md](docs/ART.md).
+- If you hit a merge conflict you are unsure about, ask on Slack first. Do not delete other people's code.

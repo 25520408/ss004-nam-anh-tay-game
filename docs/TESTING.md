@@ -1,22 +1,22 @@
-# Kiểm thử và báo lỗi
+# Testing & Bug Reports
 
-> Người phụ trách: Thanh Duy (QA).
+> Owner: Hoàng Thanh Duy (QA).
 
-## Danh sách kiểm tra trước khi gộp
+## Pre-merge checklist
 
-- [ ] Game mở được, vào màn chơi được.
-- [ ] Khối rơi, di chuyển trái phải, xoay đúng.
-- [ ] Xoá hàng và cộng điểm đúng.
-- [ ] Lên cấp thì tốc độ tăng.
-- [ ] Chạm đỉnh thì thua, chơi lại được.
-- [ ] Không có lỗi mới ở phần không liên quan.
+- [ ] The game launches and reaches the play screen.
+- [ ] Pieces fall, move left and right, and rotate correctly.
+- [ ] Line clears and scoring are correct.
+- [ ] Speed increases when the level goes up.
+- [ ] Game over triggers at the top and restart works.
+- [ ] No new issues in unrelated areas.
 
-Ghi kết quả theo 3 mức: **QUA**, **LỖI** (kèm mô tả), **CHƯA CHẠY** (kèm lý do).
+Record each result as **PASS**, **FAIL** (with a description) or **NOT RUN** (with a reason).
 
-## Báo lỗi
+## Reporting bugs
 
-Mở Issue trên GitHub bằng mẫu **Báo lỗi**, hoặc ghi vào bảng Báo lỗi trên Notion. Cần có: các bước tái hiện, kết quả mong đợi, kết quả thực tế, ảnh hoặc video.
+Open a GitHub issue with the **Bug report** template, or add it to the Bug tracker on Notion. Include steps to reproduce, expected result, actual result, and a screenshot or video.
 
-## Hiện trạng code khởi tạo
+## Starter code status
 
-> Ghi lại sau lần chạy thử đầu tiên: chạy được không, lỗi gì.
+> Fill in after the first test run: does it run, and what issues were found.

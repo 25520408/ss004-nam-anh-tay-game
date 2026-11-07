@@ -1,30 +1,30 @@
-# Tài liệu thiết kế game (GDD) – bản 1 trang
+# Game Design Document – one-page version
 
-> Người phụ trách: Duy Bảo. Cập nhật mỗi khi luật chơi thay đổi.
+> Owner: Bùi Duy Bảo. Update this whenever the rules change.
 
-| Mục | Nội dung |
+| Item | Details |
 | --- | --- |
-| Tên game | … |
-| Ý tưởng trong một câu | … |
-| Thể loại | Xếp hình giải đố, dựa trên Tetris |
-| Người chơi | … |
-| Nền tảng | … |
-| Vòng chơi chính (core loop) | … |
-| Điểm khác Tetris | … |
-| Thắng và thua | … |
-| Điều khiển | … |
+| Title | … |
+| One-sentence pitch | … |
+| Genre | Puzzle, based on Tetris |
+| Target players | … |
+| Platform | … |
+| Core loop | … |
+| What makes it different from Tetris | … |
+| Win and lose conditions | … |
+| Controls | … |
 
-## Chức năng
+## Features
 
-**Phải có (bản đầu tiên):** khối rơi, di chuyển, xoay; xoá hàng và cộng điểm; xem trước khối tiếp theo; cấp độ tăng tốc độ; thua khi chạm đỉnh, chơi lại.
+**Must have (first playable build):** falling pieces, movement and rotation; line clears and scoring; next-piece preview; levels that increase speed; game over when the stack reaches the top, with restart.
 
-**Làm thêm nếu còn thời gian:** giữ khối, khối bóng, lưu điểm cao, âm thanh và hiệu ứng, …
+**Nice to have:** hold piece, ghost piece, high score, sound and visual effects, …
 
-## Thông số cân bằng
+## Balance parameters
 
-| Thông số | Giá trị | Ghi chú |
+| Parameter | Value | Notes |
 | --- | --- | --- |
-| Kích thước bàn chơi | 10 × 20 | |
-| Tốc độ rơi cấp 1 | … | |
-| Số hàng để lên cấp | 10 | |
-| Điểm xoá 1/2/3/4 hàng | 100 / 300 / 500 / 800 × cấp | |
+| Board size | 10 × 20 | |
+| Fall speed at level 1 | … | |
+| Lines per level | 10 | |
+| Points for 1/2/3/4 lines | 100 / 300 / 500 / 800 × level | |
