@@ -1,28 +1,28 @@
-# Hướng dẫn art
+# Art Guide
 
-> Người phụ trách: Minh Thành.
+> Owner: Nguyễn Minh Thành.
 
-## Phong cách
+## Style
 
-- Phong cách: …
-- Bảng màu chính: …
-- Phông chữ: … (ghi rõ giấy phép sử dụng)
+- Visual style: …
+- Main colour palette: …
+- Fonts: … (include the licence)
 
-## Đặt tên file
+## File naming
 
-`loai_ten_trangthai.png`, chữ thường, không dấu, nối bằng gạch dưới.
+`type_name_state.png`, lowercase, no accents, words joined with underscores.
 
-| Loại | Ví dụ |
+| Type | Example |
 | --- | --- |
-| Khối | `block_i_cyan.png` |
-| Giao diện | `ui_button_play_hover.png` |
-| Nền | `bg_menu.png` |
-| Âm thanh | `sfx_line_clear.wav`, `music_main.ogg` |
+| Blocks | `block_i_cyan.png` |
+| UI | `ui_button_play_hover.png` |
+| Backgrounds | `bg_menu.png` |
+| Audio | `sfx_line_clear.wav`, `music_main.ogg` |
 
-## Nguồn tài nguyên
+## Asset sources
 
-Mọi hình ảnh, âm thanh lấy từ bên ngoài phải ghi nguồn và giấy phép ở bảng dưới.
+Every external image or sound must be listed here with its source and licence.
 
-| File | Nguồn | Giấy phép |
+| File | Source | Licence |
 | --- | --- | --- |
 | … | … | … |

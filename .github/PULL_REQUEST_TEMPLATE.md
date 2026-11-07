@@ -1,27 +1,27 @@
-## Thay đổi gì?
+## What does this change?
 
-<!-- Mô tả ngắn. Gắn việc Notion tương ứng. -->
+<!-- Short description. Link the related Notion task. -->
 
-## Loại thay đổi
+## Type of change
 
-- [ ] feat – tính năng mới
-- [ ] fix – sửa lỗi
-- [ ] art – hình ảnh / âm thanh
-- [ ] docs – tài liệu
+- [ ] feat – new feature
+- [ ] fix – bug fix
+- [ ] art – images / audio
+- [ ] docs – documentation
 - [ ] refactor / chore
 
-## Cách kiểm tra
+## How to test
 
 1. …
 
-## Ảnh chụp / video (nếu đổi giao diện)
+## Screenshots / video (for UI changes)
 
-## Tự kiểm tra
+## Checklist
 
-- [ ] Đã chạy thử, game không lỗi mới
-- [ ] Nhánh đã cập nhật với `develop` mới nhất
-- [ ] Tài liệu liên quan đã cập nhật
+- [ ] I ran the game and found no new errors
+- [ ] My branch is up to date with `develop`
+- [ ] Related docs are updated
 
-## Kết quả QA (Thanh Duy điền)
+## QA result (filled in by QA)
 
-QUA / LỖI / CHƯA CHẠY: …
+PASS / FAIL / NOT RUN: …

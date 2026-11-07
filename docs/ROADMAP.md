@@ -1,9 +1,9 @@
-# Lộ trình
+# Roadmap
 
-| Mốc | Thời gian | Mục tiêu |
+| Milestone | Dates | Goals |
 | --- | --- | --- |
-| Tuần 1 | 08/11 – 13/11/2026 | Hợp đồng nhóm, công cụ, giới thiệu Tetris; khởi tạo kho, đọc code khởi tạo |
-| Tuần 2 | … | Chốt tên game và GDD; bản chơi được đầu tiên |
-| Tuần 3 | … | Thêm chức năng khác biệt, art và âm thanh |
-| Tuần 4 | … | Kiểm thử, sửa lỗi, cân bằng |
-| Nộp bài | Tháng 12/2026 | Bản cuối trên `main`, tạo Release |
+| Week 1 | 08/11 – 13/11/2026 | Team contract, tools, Tetris overview; repository setup, starter code review |
+| Week 2 | … | Final title and GDD; first playable build |
+| Week 3 | … | Signature features, art and audio |
+| Week 4 | … | Testing, bug fixing, balancing |
+| Submission | December 2026 | Final build on `main`, tagged release |
