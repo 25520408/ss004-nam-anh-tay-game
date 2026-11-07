@@ -1,0 +1,26 @@
+name: Basic checks
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: No leftover merge conflict markers
+        run: |
+          if grep -rnE '^(<<<<<<<|>>>>>>>) ' --exclude-dir=.git .; then
+            echo "Merge conflict markers found. Please resolve them before merging."; exit 1
+          fi
+
+      - name: No files larger than 10 MB
+        run: |
+          big=$(find . -path ./.git -prune -o -type f -size +10M -print)
+          if [ -n "$big" ]; then echo "Files too large:"; echo "$big"; exit 1; fi
+
+      # Add lint and test steps here once the starter code language is known.

@@ -1,46 +1,45 @@
-# [Tên game – chưa chốt]
+# [Game title – TBD]
 
-Đồ án game của nhóm **Năm Anh Tày**, môn **SS004.R11** – Trường Đại học Công nghệ Thông tin (UIT).
-Game xếp hình lấy ý tưởng từ Tetris, phát triển từ code khởi tạo do giảng viên cung cấp.
+A puzzle game inspired by Tetris, built by team **Năm Anh Tày** for **SS004.R11** at the University of Information Technology (UIT), VNU-HCM.
+The project starts from the starter code provided by our lecturer.
 
-## Thành viên
 
-| Họ và tên | MSSV | Vai trò |
+| Name | Student ID | Role |
 | --- | --- | --- |
-| Trịnh Nguyễn Đông Dương | 25520408 | Nhóm trưởng / Producer |
+| Trịnh Nguyễn Đông Dương | 25520408 | Team Lead / Producer |
 | Bùi Duy Bảo | 25520120 | Game Designer |
-| Hoàng Thanh Duy | 25520417 | Thư ký kiêm QA |
-| Nguyễn Minh Gia Bảo | 25520148 | Lập trình gameplay |
-| Nguyễn Minh Thành | 25521709 | Art và UI |
+| Hoàng Thanh Duy | 25520417 | Secretary & QA |
+| Nguyễn Minh Gia Bảo | 25520148 | Gameplay Programmer |
+| Nguyễn Minh Thành | 25521709 | Art & UI |
 
-## Cài đặt và chạy
+## Getting started
 
-> Gia Bảo cập nhật phần này sau khi đọc code khởi tạo.
+> To be completed once the starter code has been reviewed.
 
-1. Yêu cầu: …
-2. Cài đặt: …
-3. Chạy game: …
+1. Requirements: …
+2. Installation: …
+3. Run the game: …
 
-## Cấu trúc thư mục
+## Project structure
 
 ```
-src/          mã nguồn game (code khởi tạo của giảng viên đặt ở đây)
-assets/       hình ảnh (sprites), âm thanh (audio), phông chữ (fonts)
-tests/        kiểm thử tự động
-docs/         tài liệu: GDD, art, kiểm thử, lộ trình
-.github/      mẫu Pull Request, mẫu báo lỗi, kiểm tra tự động (CI)
+src/          game source code (the lecturer's starter code goes here)
+assets/       sprites, audio and fonts
+tests/        automated tests
+docs/         design document, art guide, testing guide, roadmap
+.github/      pull request and issue templates, CI workflow
 ```
 
-## Tài liệu
+## Documentation
 
-- [Tài liệu thiết kế game (GDD)](docs/GDD.md)
-- [Hướng dẫn art và đặt tên file](docs/ART.md)
-- [Kiểm thử và báo lỗi](docs/TESTING.md)
-- [Lộ trình](docs/ROADMAP.md)
-- [Quy trình Git và đóng góp code](CONTRIBUTING.md)
+- [Game Design Document](docs/GDD.md)
+- [Art guide and file naming](docs/ART.md)
+- [Testing and bug reports](docs/TESTING.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Git workflow and contribution guide](CONTRIBUTING.md)
 
-## Liên kết nhóm
+## Team links
 
-- Quản lý công việc: Notion (link trong kênh Slack của nhóm)
-- Trao đổi: Slack SS004.R11
-- Báo cáo: Overleaf
+- Task tracking: Notion (link pinned in our Slack channel)
+- Communication: Slack – SS004.R11
+- Report: Overleaf

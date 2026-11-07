@@ -1,16 +1,16 @@
-# Hệ điều hành
+# OS files
 .DS_Store
 Thumbs.db
 desktop.ini
 
-# Trình soạn thảo
+# Editors
 .vscode/*
 !.vscode/settings.json
 !.vscode/extensions.json
 .idea/
 *.swp
 
-# Build và file tạm
+# Build output and temp files
 build/
 dist/
 bin/
@@ -43,6 +43,6 @@ node_modules/
 [Ll]ogs/
 [Uu]ser[Ss]ettings/
 
-# Bí mật
+# Secrets
 .env
 *.key

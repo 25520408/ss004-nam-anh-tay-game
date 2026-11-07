@@ -1,6 +1,9 @@
-# Nhật ký thay đổi
+# Changelog
 
-## [Chưa phát hành]
+## [Unreleased]
 
-### Thêm
-- Khởi tạo kho: cấu trúc thư mục, quy trình Git, mẫu Pull Request và báo lỗi, tài liệu GDD, art, kiểm thử, lộ trình.
+### Added
+- Repository setup: folder structure, Git workflow, pull request and issue templates, GDD, art guide, testing guide and roadmap.
+
+### Changed
+- Translated all documentation to English.
