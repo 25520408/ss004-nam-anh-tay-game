@@ -1,0 +1,26 @@
+name: Kiểm tra cơ bản
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+jobs:
+  kiem-tra:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Không còn dấu xung đột merge
+        run: |
+          if grep -rnE '^(<<<<<<<|>>>>>>>) ' --exclude-dir=.git .; then
+            echo "Còn dấu xung đột merge, hãy sửa trước khi gộp."; exit 1
+          fi
+
+      - name: Không có file lớn hơn 10 MB
+        run: |
+          big=$(find . -path ./.git -prune -o -type f -size +10M -print)
+          if [ -n "$big" ]; then echo "File quá lớn:"; echo "$big"; exit 1; fi
+
+      # Khi đã biết ngôn ngữ của code khởi tạo, thêm bước chạy kiểm thử ở đây.
