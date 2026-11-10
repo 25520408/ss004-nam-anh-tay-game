@@ -1,4 +1,4 @@
-# [Game title – TBD]
+# [QuadStack]
 
 A puzzle game inspired by Tetris, built by team **Năm Anh Tày** for **SS004.R11** at the University of Information Technology (UIT), VNU-HCM.
 The project starts from the starter code provided by our lecturer.
