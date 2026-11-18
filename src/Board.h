@@ -1,4 +1,5 @@
 #pragma once
+#include <vector>
 #include "Block.h"
 
 // Bang choi 10 x 20 o, bao quanh bang mot vien '#'. Chi luu cac khoi da roi xong;
@@ -16,6 +17,8 @@ public:
 
     bool canPlace(const Block& block, int x, int y) const;
     void lock(const Block& block, int x, int y);   // block2Board trong code goc
+    bool isFull(int row) const;
+    std::vector<int> fullRows() const;              // cac hang day, dung de ve hieu ung nhay
     int removeLines();                              // tra ve so hang da xoa
 
 private:

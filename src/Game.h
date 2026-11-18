@@ -34,6 +34,10 @@ public:
     bool isOver() const { return over; }
     bool isPaused() const { return paused; }
 
+    // Sau mot lan xoa hang, tra ve (mot lan) bang choi truoc khi xoa va cac hang da day,
+    // de man hinh ve hieu ung nhay trang. Luat choi van xoa hang ngay lap tuc.
+    bool takeClearFlash(Board& before, std::vector<int>& rows);
+
     // Dung cho kiem thu: dat san mot khoi tai vi tri bat ky.
     void setCurrent(Block* block, int px, int py) { current.reset(block); x = px; y = py; }
     Board& boardForTest() { return board; }
@@ -51,4 +55,6 @@ private:
     int score = 0, lines = 0, level = 1;
     bool over = false, paused = false;
     std::mt19937 rng;
+    Board flashBoard;
+    std::vector<int> flashRows;
 };

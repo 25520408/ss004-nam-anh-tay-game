@@ -137,6 +137,23 @@ static void testLevelUpEveryTenLines() {
     CHECK(game.fallDelay() == 900);           // moi cap nhanh them 0,1 giay
 }
 
+static void testClearFlashGivesRowsOnce() {
+    Game game(9);
+    Board& board = game.boardForTest();
+    fillRow(board, Board::H - 2, 1);
+    IBlock* i = new IBlock();
+    i->rotate();
+    game.setCurrent(i, -1, Board::H - 5);
+    game.hardDrop();
+
+    Board before;
+    std::vector<int> rows;
+    CHECK(game.takeClearFlash(before, rows));
+    CHECK(rows.size() == 1 && rows[0] == Board::H - 2);
+    CHECK(before.isFull(Board::H - 2));       // ban sao truoc khi xoa con hang day
+    CHECK(!game.takeClearFlash(before, rows)); // chi lay duoc mot lan
+}
+
 static void testSpeedStopsAtLevelTen() {
     Game game(8);
     for (int k = 0; k < 95; k++) {
@@ -207,6 +224,7 @@ int main() {
     testClearLineScoresAndSpeedsUp();
     testLevelUpEveryTenLines();
     testSpeedStopsAtLevelTen();
+    testClearFlashGivesRowsOnce();
     testFourLinesScoreTimesLevel();
     testGameOverWhenSpawnBlocked();
     testMovesStopAtWalls();

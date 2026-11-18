@@ -17,6 +17,7 @@ void Game::reset() {
     level = 1;
     over = false;
     paused = false;
+    flashRows.clear();
     next.reset(randomBlock());
     spawn();
 }
@@ -82,6 +83,8 @@ void Game::tick() {
 
 void Game::lockAndClear() {
     board.lock(*current, x, y);
+    flashRows = board.fullRows();
+    if (!flashRows.empty()) flashBoard = board;
     int removed = board.removeLines();
     if (removed > 0) {
         score += LINE_SCORE[std::min(removed, 4)] * level;
@@ -89,6 +92,14 @@ void Game::lockAndClear() {
         level = lines / LINES_PER_LEVEL + 1;
     }
     spawn();
+}
+
+bool Game::takeClearFlash(Board& before, std::vector<int>& rows) {
+    if (flashRows.empty()) return false;
+    before = flashBoard;
+    rows.swap(flashRows);
+    flashRows.clear();
+    return true;
 }
 
 int Game::fallDelay() const {

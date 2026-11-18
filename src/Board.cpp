@@ -26,13 +26,23 @@ void Board::lock(const Block& block, int x, int y) {
                 cells[y + i][x + j] = block.cell(i, j);
 }
 
+bool Board::isFull(int row) const {
+    for (int j = 1; j < W - 1; j++)
+        if (cells[row][j] == ' ') return false;
+    return true;
+}
+
+std::vector<int> Board::fullRows() const {
+    std::vector<int> rows;
+    for (int i = 1; i < H - 1; i++)
+        if (isFull(i)) rows.push_back(i);
+    return rows;
+}
+
 int Board::removeLines() {
     int removed = 0;
     for (int i = H - 2; i > 0; i--) {
-        bool full = true;
-        for (int j = 1; j < W - 1; j++)
-            if (cells[i][j] == ' ') { full = false; break; }
-        if (!full) continue;
+        if (!isFull(i)) continue;
 
         // Keo cac hang phia tren xuong, khong dung vao vien tren cung.
         for (int ii = i; ii > 1; ii--)

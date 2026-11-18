@@ -4,82 +4,137 @@
 
 namespace {
 
-const int BOARD_X = 2;                                // vi tri goc bang choi tren console
+const int LEFT_X  = 2;                              // bang phim ben trai
+const int BOARD_X = 26;                             // ban choi o giua
 const int BOARD_Y = 1;
-const int PANEL_X = BOARD_X + Board::W * 2 + 3;       // cot bat dau bang thong tin ben phai
+const int RIGHT_X = BOARD_X + Board::W * 2 + 3;     // thong tin ben phai
+const int INNER_X = BOARD_X + 2;                    // mep trong cua ban choi (bo vien)
+const int INNER_W = (Board::W - 2) * 2;             // 20 ky tu
 
-// Mau nen theo bang mau 16 mau cua console Windows.
+// Mau gan nhat voi bang mau o Muc 3.8 trong 16 mau cua console.
 int colorOf(char c) {
     switch (c) {
-        case 'I': return 11;   // xanh ngoc
-        case 'O': return 14;   // vang
-        case 'T': return 13;   // tim
-        case 'S': return 10;   // xanh la
-        case 'Z': return 12;   // do
-        case 'J': return 9;    // xanh duong
-        case 'L': return 6;    // cam
-        case '#': return 8;    // vien xam
-        default:  return 0;
+        case 'I': return LIGHT_AQUA;
+        case 'O': return YELLOW;
+        case 'T': return LIGHT_PURPLE;
+        case 'S': return LIGHT_GREEN;
+        case 'Z': return LIGHT_RED;
+        case 'J': return LIGHT_BLUE;
+        case 'L': return ORANGE;
+        case '#': return GRAY;
+        default:  return BLACK;
     }
 }
 
+// So ky tu hien tren man hinh cua chuoi UTF-8 (chu co dau chiem nhieu byte).
+int textWidth(const char* s) {
+    int n = 0;
+    for (; *s; ++s)
+        if (((unsigned char)*s & 0xC0) != 0x80) n++;
+    return n;
+}
+
+// In chu tai (x, y) roi to them khoang trang cho du width, de xoa chu cu.
+void text(int x, int y, const char* s, int width = 24, int bg = BLACK, int fg = LIGHT_GRAY) {
+    console::setColor(bg, fg);
+    console::gotoXY(x, y);
+    printf("%s", s);
+    for (int i = textWidth(s); i < width; i++) putchar(' ');
+}
+
+// In chu canh giua trong mot dong rong width.
+void centered(int x, int y, const char* s, int width, int bg, int fg) {
+    int pad = (width - textWidth(s)) / 2;
+    console::setColor(bg, fg);
+    console::gotoXY(x, y);
+    for (int i = 0; i < pad; i++) putchar(' ');
+    printf("%s", s);
+    for (int i = pad + textWidth(s); i < width; i++) putchar(' ');
+}
+
 // Moi o ve bang 2 ky tu de nhin vuong (ky tu console cao gap doi be ngang).
-void drawCell(char c) {
+void drawCell(char c, int bgOverride = -1) {
     if (c == ' ') {
-        console::setColor(0, 8);
+        console::setColor(BLACK, GRAY);
         printf(" .");
     } else {
-        console::setColor(colorOf(c), 0);
+        console::setColor(bgOverride >= 0 && c != '#' ? bgOverride : colorOf(c), BLACK);
         printf("  ");
     }
 }
 
-void text(int x, int y, const char* s) {
-    console::resetColor();
-    console::gotoXY(x, y);
-    printf("%-30s", s);
-}
-
-void number(int x, int y, const char* label, int value) {
-    char buf[40];
-    snprintf(buf, sizeof buf, "%-8s%8d", label, value);
-    text(x, y, buf);
-}
-
-void drawBoard(const Game& game) {
-    const Board& board = game.getBoard();
-    const Block& cur = game.getCurrent();
+void drawBoardCells(const Board& board, const Game* game, int greyFrom = Board::H, const std::vector<int>* flash = nullptr) {
     for (int i = 0; i < Board::H; i++) {
+        bool white = false;
+        if (flash)
+            for (int r : *flash) if (r == i) white = true;
         console::gotoXY(BOARD_X, BOARD_Y + i);
         for (int j = 0; j < Board::W; j++) {
             char c = board.at(i, j);
-            int bi = i - game.getY(), bj = j - game.getX();
-            if (!game.isOver() && bi >= 0 && bi < Block::SIZE && bj >= 0 && bj < Block::SIZE && cur.filled(bi, bj))
-                c = cur.cell(bi, bj);
-            drawCell(c);
+            if (game && !game->isOver()) {
+                const Block& cur = game->getCurrent();
+                int bi = i - game->getY(), bj = j - game->getX();
+                if (bi >= 0 && bi < Block::SIZE && bj >= 0 && bj < Block::SIZE && cur.filled(bi, bj))
+                    c = cur.cell(bi, bj);
+            }
+            if (white)              drawCell(c, WHITE);
+            else if (i >= greyFrom) drawCell(c, GRAY);
+            else                    drawCell(c);
         }
     }
+}
+
+void drawKeysPanel() {
+    text(LEFT_X, 2, "PHÍM", 22, BLACK, LIGHT_AQUA);
+    text(LEFT_X, 4,  "← →  A D   di chuyển", 22);
+    text(LEFT_X, 5,  "↑    W     xoay", 22);
+    text(LEFT_X, 6,  "↓    S X   rơi nhanh", 22);
+    text(LEFT_X, 7,  "Space      thả thẳng", 22);
+    text(LEFT_X, 8,  "P    Esc   tạm dừng", 22);
+    text(LEFT_X, 9,  "R          chơi lại", 22);
+    text(LEFT_X, 10, "Q          về menu", 22);
 }
 
 void drawNext(const Game& game) {
-    text(PANEL_X, 7, "NEXT");
+    text(RIGHT_X, 3, "TIẾP THEO", 16, BLACK, LIGHT_AQUA);
     const Block& next = game.getNext();
     for (int i = 0; i < Block::SIZE; i++) {
-        console::gotoXY(PANEL_X, 8 + i);
+        console::gotoXY(RIGHT_X, 4 + i);
         for (int j = 0; j < Block::SIZE; j++) {
-            if (next.filled(i, j)) { console::setColor(colorOf(next.cell(i, j)), 0); printf("  "); }
-            else                   { console::resetColor(); printf("  "); }
+            if (next.filled(i, j)) console::setColor(colorOf(next.cell(i, j)), BLACK);
+            else                   console::setColor(BLACK, BLACK);
+            printf("  ");
         }
     }
 }
 
-void drawMessage(const char* line1, const char* line2) {
-    int x = BOARD_X + 2, y = BOARD_Y + Board::H / 2 - 1;
-    console::setColor(15, 0);
-    console::gotoXY(x, y);     printf("%-20s", "");
-    console::gotoXY(x, y + 1); printf("  %-18s", line1);
-    console::gotoXY(x, y + 2); printf("  %-18s", line2);
-    console::gotoXY(x, y + 3); printf("%-20s", "");
+void stat(int y, const char* label, int value, int valueColor = WHITE) {
+    char buf[16];
+    snprintf(buf, sizeof buf, "%d", value);
+    text(RIGHT_X, y, label, 16, BLACK, LIGHT_AQUA);
+    text(RIGHT_X, y + 1, buf, 16, BLACK, valueColor);
+}
+
+// Hop thong bao nam giua ban choi.
+void boardBox(int y, const char* line1, const char* line2, int bg, int fg) {
+    centered(INNER_X, y,     "",    INNER_W, bg, fg);
+    centered(INNER_X, y + 1, line1, INNER_W, bg, fg);
+    centered(INNER_X, y + 2, line2, INNER_W, bg, fg);
+    centered(INNER_X, y + 3, "",    INNER_W, bg, fg);
+}
+
+void waitHint(int y) {
+    text(4, y, "Nhấn phím bất kỳ để quay lại", 40, BLACK, GRAY);
+}
+
+void title(int y) {
+    centered(0, y,     "╔═══════════════════════════╗", 76, BLACK, LIGHT_AQUA);
+    centered(0, y + 1, "║    Q U A D S T A C K      ║", 76, BLACK, LIGHT_AQUA);
+    centered(0, y + 2, "╚═══════════════════════════╝", 76, BLACK, LIGHT_AQUA);
+    // Hang khoi trang tri, moi khoi mot mau.
+    const char deco[] = "IOTSZJL";
+    console::gotoXY(76 / 2 - 7, y + 4);
+    for (int k = 0; k < 7; k++) { console::setColor(colorOf(deco[k]), BLACK); printf("  "); }
     console::resetColor();
 }
 
@@ -87,45 +142,98 @@ void drawMessage(const char* line1, const char* line2) {
 
 namespace renderer {
 
-void drawMenu() {
-    console::clear();
-    console::setColor(0, 11);
-    console::gotoXY(4, 3); printf("+-----------------------------+");
-    console::gotoXY(4, 4); printf("|     Q U A D S T A C K       |");
-    console::gotoXY(4, 5); printf("+-----------------------------+");
-    console::resetColor();
-    text(4, 9,  "Nhom Nam Anh Tay - SS004.R11 - UIT");
-    text(4, 11, "ENTER  : bat dau choi");
-    text(4, 12, "Q      : thoat");
-    text(4, 14, "Dieu khien trong game:");
-    text(6, 15, "A D  / <- ->  : sang trai, phai");
-    text(6, 16, "W    / ^      : xoay khoi");
-    text(6, 17, "S X  / v      : roi nhanh");
-    text(6, 18, "Space         : tha roi xuong day");
-    text(6, 19, "P             : tam dung");
-    text(6, 20, "R             : choi lai");
+void drawMenu(int selected) {
+    const char* items[MENU_ITEMS] = { "Bắt đầu", "Điểm cao", "Hướng dẫn", "Thoát" };
+    title(2);
+    for (int k = 0; k < MENU_ITEMS; k++) {
+        // Mau vang chi dung cho nut dang duoc chon (Muc 3.8).
+        if (k == selected) centered(28, 10 + 2 * k, items[k], 20, YELLOW, BLACK);
+        else               centered(28, 10 + 2 * k, items[k], 20, BLACK, WHITE);
+    }
+    centered(0, 19, "↑ ↓ chọn   ·   Enter xác nhận", 76, BLACK, GRAY);
+    text(2, 22, "Nhóm Năm Anh Tày · SS004.R11", 40, BLACK, GRAY);
+    text(66, 22, "v1.0", 8, BLACK, GRAY);
 }
 
-void drawGame(const Game& game) {
-    drawBoard(game);
+void drawHelp() {
+    text(4, 2, "HƯỚNG DẪN", 40, BLACK, LIGHT_AQUA);
+    text(4, 4, "Xếp các khối rơi xuống cho kín hàng ngang. Hàng đầy sẽ biến mất.", 72);
+    text(4, 5, "Thua khi khối mới không còn chỗ ở đỉnh bàn chơi.", 72);
+    text(4, 7,  "← →  hoặc  A D      di chuyển trái, phải", 72);
+    text(4, 8,  "↑    hoặc  W        xoay khối", 72);
+    text(4, 9,  "↓    hoặc  S X      rơi nhanh", 72);
+    text(4, 10, "Space               thả thẳng xuống đáy", 72);
+    text(4, 11, "P    hoặc  Esc      tạm dừng / chơi tiếp", 72);
+    text(4, 12, "R                   chơi lại", 72);
+    text(4, 13, "Q                   về menu", 72);
+    text(4, 15, "Xoá 1 / 2 / 3 / 4 hàng cùng lúc: 100 / 300 / 500 / 800 điểm × cấp độ.", 72);
+    text(4, 16, "Cứ 10 hàng lên 1 cấp. Cấp 1 rơi 1 giây một ô, mỗi cấp nhanh thêm 0,1 giây.", 72);
+    waitHint(19);
+}
 
-    console::setColor(0, 11);
-    console::gotoXY(PANEL_X, 1);
-    printf("Q U A D S T A C K");
-    number(PANEL_X, 3, "SCORE", game.getScore());
-    number(PANEL_X, 4, "LEVEL", game.getLevel());
-    number(PANEL_X, 5, "LINES", game.getLines());
+void drawHighScore(int best) {
+    char buf[32];
+    snprintf(buf, sizeof buf, "%d", best);
+    text(4, 2, "ĐIỂM CAO", 40, BLACK, LIGHT_AQUA);
+    text(4, 4, "Kỷ lục trên máy này:", 40);
+    text(4, 6, buf, 40, BLACK, YELLOW);
+    waitHint(9);
+}
+
+void drawGame(const Game& game, int best, bool levelBanner) {
+    drawKeysPanel();
+    drawBoardCells(game.getBoard(), &game);
+
+    text(RIGHT_X, 1, "QUADSTACK", 16, BLACK, LIGHT_AQUA);
     drawNext(game);
+    stat(9,  "ĐIỂM",    game.getScore(), YELLOW);
+    stat(12, "CẤP ĐỘ",  game.getLevel());
+    stat(15, "SỐ HÀNG", game.getLines());
+    stat(18, "KỶ LỤC",  best > game.getScore() ? best : game.getScore());
 
-    text(PANEL_X, 14, "A D / <- ->   di chuyen");
-    text(PANEL_X, 15, "W / ^         xoay");
-    text(PANEL_X, 16, "S X / v       roi nhanh");
-    text(PANEL_X, 17, "Space         tha xuong");
-    text(PANEL_X, 18, "P tam dung   R choi lai");
-    text(PANEL_X, 19, "Q ve menu");
+    if (game.isPaused()) {
+        boardBox(9, "TẠM DỪNG", "P hoặc Esc: chơi tiếp", WHITE, BLACK);
+    } else if (levelBanner) {
+        char buf[24];
+        snprintf(buf, sizeof buf, "CẤP %d!", game.getLevel());
+        boardBox(9, buf, "", YELLOW, BLACK);
+    }
+    console::resetColor();
+}
 
-    if (game.isOver())        drawMessage("GAME OVER", "R: choi lai");
-    else if (game.isPaused()) drawMessage("TAM DUNG", "P: choi tiep");
+void drawClearFlash(const Board& before, const std::vector<int>& rows) {
+    drawBoardCells(before, nullptr, Board::H, &rows);
+    console::resetColor();
+}
+
+void drawGreyOut(const Game& game, int fromRow) {
+    drawBoardCells(game.getBoard(), &game, fromRow);
+    console::resetColor();
+}
+
+void drawGameOver(const Game& game, bool newRecord, int selected) {
+    char line[32];
+    int y = 5;
+    centered(INNER_X, y++, "", INNER_W, RED, WHITE);
+    centered(INNER_X, y++, "THUA RỒI!", INNER_W, RED, WHITE);
+    centered(INNER_X, y++, "", INNER_W, RED, WHITE);
+    snprintf(line, sizeof line, "Điểm     %8d", game.getScore());
+    centered(INNER_X, y++, line, INNER_W, RED, WHITE);
+    snprintf(line, sizeof line, "Cấp độ   %8d", game.getLevel());
+    centered(INNER_X, y++, line, INNER_W, RED, WHITE);
+    snprintf(line, sizeof line, "Số hàng  %8d", game.getLines());
+    centered(INNER_X, y++, line, INNER_W, RED, WHITE);
+    centered(INNER_X, y++, newRecord ? "KỶ LỤC MỚI!" : "", INNER_W, RED, YELLOW);
+    centered(INNER_X, y++, "", INNER_W, RED, WHITE);
+    const char* options[2] = { "Chơi lại", "Về menu" };
+    for (int k = 0; k < 2; k++) {
+        if (k == selected) centered(INNER_X, y++, options[k], INNER_W, YELLOW, BLACK);
+        else               centered(INNER_X, y++, options[k], INNER_W, RED, WHITE);
+    }
+    centered(INNER_X, y++, "", INNER_W, RED, WHITE);
+    centered(INNER_X, y++, "↑ ↓ chọn · Enter", INNER_W, RED, LIGHT_GRAY);
+    centered(INNER_X, y,   "", INNER_W, RED, WHITE);
+    console::resetColor();
 }
 
 }
