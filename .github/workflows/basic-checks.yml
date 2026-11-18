@@ -23,4 +23,21 @@ jobs:
           big=$(find . -path ./.git -prune -o -type f -size +10M -print)
           if [ -n "$big" ]; then echo "Files too large:"; echo "$big"; exit 1; fi
 
-      # Add lint and test steps here once the starter code language is known.
+      - name: Build and run rule tests
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -Isrc -o tests.bin tests/test_game.cpp src/Block.cpp src/Board.cpp src/Game.cpp
+          ./tests.bin
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: mingw-w64-ucrt-x86_64-gcc
+
+      - name: Build the game
+        shell: msys2 {0}
+        run: g++ -std=c++17 -O2 -Wall -Wextra -Werror -o QuadStack.exe src/*.cpp
