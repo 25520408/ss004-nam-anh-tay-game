@@ -1,0 +1,175 @@
+% Tài liệu kỹ thuật của trò chơi (yêu cầu tuần 3)
+% Người viết: Nguyễn Minh Gia Bảo – Lập trình gameplay
+% Dán vào báo cáo trên Overleaf. Chỉ dùng lệnh LaTeX cơ bản (tabular, itemize, verbatim).
+
+\section{Tài liệu kỹ thuật của trò chơi}
+
+\subsection{Tổng quan}
+
+QuadStack là trò chơi xếp hình chạy trên cửa sổ console của Windows, viết bằng C++17.
+Nhóm phát triển từ code khởi tạo \texttt{Tetris.cpp} của giảng viên (một file, dùng biến toàn cục)
+thành chương trình gồm nhiều class, mỗi class lo một việc. Code khởi tạo được giữ nguyên trong thư mục
+\texttt{starter/} để đối chiếu.
+
+\begin{itemize}
+  \item Ngôn ngữ: C++17, biên dịch bằng \texttt{g++} (MinGW-w64).
+  \item Thư viện: chỉ dùng thư viện chuẩn C++ và Windows API cho console
+        (\texttt{windows.h}, \texttt{conio.h}). Không dùng thư viện đồ hoạ ngoài.
+  \item Biên dịch: chạy \texttt{build.bat} hoặc
+        \texttt{g++ -std=c++17 -O2 -o build/QuadStack.exe src/*.cpp}.
+\end{itemize}
+
+\subsection{Các chức năng chính}
+
+\begin{enumerate}
+  \item \textbf{Khối rơi, di chuyển trái phải.} Khối tự rơi xuống theo nhịp thời gian; người chơi
+        dịch trái, phải hoặc cho rơi nhanh.
+  \item \textbf{Xoay khối.} Mỗi loại khối có cách xoay riêng, cài đặt bằng tính đa hình.
+  \item \textbf{Xoá hàng và cộng điểm.} Hàng đầy bị xoá, các hàng trên rơi xuống; điểm tính theo số hàng
+        xoá cùng lúc và cấp độ.
+  \item \textbf{Xem trước khối tiếp theo.} Khối kế tiếp hiện ở bảng thông tin.
+  \item \textbf{Cấp độ và tốc độ.} Lên cấp sau mỗi 10 hàng; mỗi lần xoá hàng thì khối rơi nhanh hơn.
+  \item \textbf{Thua và chơi lại.} Thua khi khối mới không đặt được ở đỉnh bảng; nhấn \texttt{R} để chơi lại.
+\end{enumerate}
+Ngoài ra có màn hình menu, tạm dừng (\texttt{P}) và thả khối xuống đáy (\texttt{Space}).
+
+\subsection{Cấu trúc chương trình tổng thể}
+
+Chương trình chia thành ba tầng. Tầng luật chơi không biết gì về màn hình, nhờ đó có thể kiểm thử
+tự động trên mọi máy. Chỉ tầng giao tiếp console phụ thuộc vào Windows.
+
+\begin{verbatim}
+  +-----------------------------------------------------+
+  |  main.cpp     vong lap: menu -> choi -> ve menu      |
+  +-----------------------------------------------------+
+        |                 |                    |
+        v                 v                    v
+  +-----------+    +-------------+    +----------------+
+  |  Game     |<---|  Renderer   |    |  Console       |
+  |  luat choi|    |  ve man hinh|--->|  Windows API   |
+  +-----------+    +-------------+    +----------------+
+     |      |
+     v      v
+  +-------+ +-------------------------------+
+  | Board | | Block (truu tuong)            |
+  | 10x20 | |  IBlock OBlock TBlock SBlock  |
+  +-------+ |  ZBlock JBlock LBlock         |
+            +-------------------------------+
+\end{verbatim}
+
+\begin{center}
+\begin{tabular}{|l|p{9.5cm}|}
+\hline
+\textbf{File} & \textbf{Nhiệm vụ} \\ \hline
+\texttt{Block.h/.cpp} & Lớp trừu tượng \texttt{Block} và 7 lớp con, mỗi lớp là một loại khối \\ \hline
+\texttt{Board.h/.cpp} & Lớp \texttt{Board}: bảng chơi, kiểm tra va chạm, khoá khối, xoá hàng \\ \hline
+\texttt{Game.h/.cpp} & Lớp \texttt{Game}: luật chơi, điểm, cấp độ, tốc độ, tạm dừng, thua \\ \hline
+\texttt{Console.h/.cpp} & Đặt vị trí con trỏ, đổi màu, đọc phím trên console Windows \\ \hline
+\texttt{Renderer.h/.cpp} & Vẽ menu, màn chơi, bảng thông tin, thông báo tạm dừng và thua \\ \hline
+\texttt{main.cpp} & Điểm vào chương trình và vòng lặp game \\ \hline
+\texttt{tests/test\_game.cpp} & Kiểm thử tự động cho \texttt{Block}, \texttt{Board}, \texttt{Game} \\ \hline
+\end{tabular}
+\end{center}
+
+\subsection{Các class quan trọng}
+
+\subsubsection{Lớp \texttt{Block} và tính đa hình khi xoay}
+
+Theo yêu cầu tuần 3, cấu trúc \texttt{struct Blocks \{ char shape[4][4]; \}} được đổi thành lớp.
+\texttt{Block} là lớp trừu tượng, lưu hình dạng khối trong mảng ký tự $4 \times 4$
+(ô trống là dấu cách, ô có khối là chữ cái tên khối) và ký hiệu của khối.
+Các hàm \texttt{rotate()}, \texttt{rotateBack()} và \texttt{clone()} là hàm ảo.
+
+\begin{itemize}
+  \item \textbf{Cách xoay mặc định} (dùng cho T, S, Z, J, L): xoay phần $3 \times 3$ ở góc trên trái
+        của ô $4 \times 4$.
+  \item \texttt{IBlock} \textbf{ghi đè} \texttt{rotate()} để xoay cả ô $4 \times 4$, vì khối I dài 4 ô.
+  \item \texttt{OBlock} \textbf{ghi đè} \texttt{rotate()} bằng hàm rỗng, vì khối vuông xoay không đổi.
+\end{itemize}
+
+Lớp \texttt{Game} chỉ giữ một con trỏ kiểu \texttt{Block} và gọi \texttt{rotate()} mà không cần biết
+khối đang rơi là loại nào; chương trình tự chọn đúng cách xoay lúc chạy. Hàm \texttt{createBlock(type)}
+tạo khối theo số thứ tự 0--6. So với code khởi tạo, cách này bỏ được mảng 16 hình bị lặp và không phải
+lưu sẵn mọi trạng thái xoay.
+
+\subsubsection{Lớp \texttt{Board}}
+
+Bảng chơi là mảng ký tự $22 \times 12$: 20 hàng $\times$ 10 cột để chơi và một lớp viền ký tự \texttt{\#}
+bao quanh, giữ cách biểu diễn của code khởi tạo. Viền giúp việc kiểm tra va chạm với tường và đáy trở
+thành kiểm tra ô ``khác dấu cách'' như mọi ô khác.
+Khác với code khởi tạo, bảng chỉ lưu các khối \emph{đã rơi xong}; khối đang rơi do \texttt{Game} giữ và
+chỉ được vẽ chồng lên khi hiển thị. Nhờ vậy không cần ghi rồi xoá khối khỏi bảng mỗi khung hình
+(hàm \texttt{boardDelBlock()} cũ).
+
+\subsubsection{Lớp \texttt{Game}}
+
+\texttt{Game} chứa bảng chơi, khối đang rơi, khối tiếp theo (quản lý bằng \texttt{std::unique\_ptr}
+nên không bị rò rỉ bộ nhớ), vị trí $(x, y)$, điểm, số hàng, cấp độ và hai cờ \emph{đang tạm dừng},
+\emph{đã thua}. Các thao tác của người chơi là các hàm \texttt{moveLeft}, \texttt{moveRight},
+\texttt{rotate}, \texttt{softDrop}, \texttt{hardDrop}; hàm \texttt{tick} cho khối rơi một ô theo thời gian.
+Khối mới được chọn ngẫu nhiên bằng bộ sinh số \texttt{std::mt19937}; truyền cùng một hạt giống sẽ ra cùng
+một chuỗi khối, giúp kiểm thử lặp lại được.
+
+\subsubsection{\texttt{Console} và \texttt{Renderer}}
+
+\texttt{Console} gói các lời gọi Windows API: ẩn con trỏ, đặt vị trí con trỏ, đổi màu chữ và màu nền,
+đọc phím không chặn (phím mũi tên gửi hai mã liên tiếp). \texttt{Renderer} dùng các hàm này để vẽ.
+Mỗi ô được vẽ bằng \emph{hai} ký tự có màu nền, vì ký tự console cao gấp khoảng hai lần bề ngang;
+nhờ đó ô và viền trông vuông vức (yêu cầu tuần 2). Màn hình được vẽ lại bằng cách đưa con trỏ về
+đúng vị trí rồi ghi đè, thay cho \texttt{system("cls")}, nên không bị nhấp nháy.
+
+\subsection{Giải thuật}
+
+\paragraph{Kiểm tra va chạm.}
+Một khối đặt được tại $(x, y)$ nếu với mọi ô có khối ở hàng $i$, cột $j$ trong ô $4 \times 4$,
+ô $(y + i, x + j)$ của bảng nằm trong mảng và đang trống. Di chuyển, rơi và xoay đều dùng chung phép
+kiểm tra này: thử vị trí mới, đặt được thì cập nhật, không thì giữ nguyên.
+
+\paragraph{Xoay khối.}
+Xoay 90 độ theo chiều kim đồng hồ trong ô $n \times n$: ô ở hàng $i$, cột $j$ chuyển sang
+hàng $j$, cột $n - 1 - i$. Xoay ngược lại thì ô $(i, j)$ chuyển sang $(n - 1 - j, i)$.
+Nếu sau khi xoay khối chạm tường hoặc khối khác, chương trình thử dịch khối lần lượt
+0, $-1$, $+1$, $-2$, $+2$ cột; vị trí đầu tiên hợp lệ được chọn. Không có vị trí nào hợp lệ thì
+xoay ngược lại để trả khối về như cũ.
+
+\paragraph{Xoá hàng.}
+Duyệt từ hàng dưới cùng lên. Hàng nào đầy thì kéo mọi hàng phía trên xuống một hàng, làm trống hàng
+trên cùng của vùng chơi, rồi kiểm tra lại chính hàng đó (vì hàng vừa kéo xuống cũng có thể đầy).
+Viền trên không bị kéo xuống; đây là lỗi của code khởi tạo đã được sửa.
+
+\paragraph{Điểm, cấp độ và tốc độ.}
+Khi khối chạm đáy: khoá khối vào bảng, xoá hàng, cộng điểm theo bảng
+$\{100, 300, 500, 800\}$ nhân cấp độ, cập nhật cấp độ $= \lfloor \text{số hàng} / 10 \rfloor + 1$.
+Thời gian rơi một ô là $\max(80,\ 500 \times 0{,}98^{\text{số hàng}})$ mili giây,
+nên mỗi lần xoá hàng khối rơi nhanh hơn (yêu cầu tuần 2).
+
+\paragraph{Vòng lặp game.}
+Mỗi vòng (khoảng 10 ms): đọc phím nếu có và gọi thao tác tương ứng; nếu đã đủ thời gian rơi thì gọi
+\texttt{tick}; nếu trạng thái có thay đổi thì vẽ lại màn hình. Tách đọc phím khỏi nhịp rơi giúp game
+phản hồi phím ngay mà tốc độ rơi vẫn đúng.
+
+\subsection{Các lỗi của code khởi tạo đã sửa}
+
+\begin{center}
+\begin{tabular}{|p{6.3cm}|p{6.3cm}|}
+\hline
+\textbf{Lỗi} & \textbf{Cách sửa} \\ \hline
+Mảng có 16 hình (I hai lần, O bảy lần) nhưng chỉ chọn \texttt{rand() \% 7}, nên gần như chỉ ra khối O &
+Mỗi loại khối là một lớp, chọn đều 1 trong 7 loại \\ \hline
+Không có chức năng xoay & Hàm ảo \texttt{rotate()} \\ \hline
+Khối I xuất hiện ở hàng 0, đè lên viền trên, làm thủng viền & Khối xuất hiện ở hàng 1, bảng chỉ lưu khối đã rơi xong \\ \hline
+\texttt{removeLine()} kéo cả viền trên xuống thành một hàng \texttt{\#} & Chỉ kéo vùng chơi, giữ nguyên viền \\ \hline
+Không phát hiện thua & Thua khi khối mới không đặt được \\ \hline
+Ô rộng 1 ký tự nên bảng trông như hình chữ nhật đứng & Vẽ mỗi ô bằng 2 ký tự \\ \hline
+\texttt{system("cls")} mỗi khung hình gây nhấp nháy & Ghi đè tại chỗ bằng cách đặt vị trí con trỏ \\ \hline
+\end{tabular}
+\end{center}
+
+\subsection{Kiểm thử}
+
+Phần luật chơi được kiểm thử tự động trong \texttt{tests/test\_game.cpp} (chạy bằng \texttt{build.bat test}),
+gồm: mỗi khối luôn có 4 ô ở mọi trạng thái xoay; xoay 4 lần trở về hình ban đầu; khối O xoay không đổi;
+xoá hàng đúng số hàng và không làm hỏng viền; hàng còn lỗ không bị xoá; tính điểm 1 hàng và 4 hàng;
+lên cấp sau 10 hàng; rơi nhanh hơn sau khi xoá hàng; thua khi hết chỗ và chơi lại được; không đi xuyên
+tường; tạm dừng thì không di chuyển được. GitHub Actions chạy lại các kiểm thử này và biên dịch game
+trên Windows mỗi khi có pull request.
