@@ -27,7 +27,7 @@ QuadStack is a C++ console game for **Windows**, built on the lecturer's starter
    ```bash
    g++ -std=c++17 -O2 -o build/QuadStack.exe src/*.cpp
    ```
-4. **Play.** Run `build\QuadStack.exe` in Command Prompt, PowerShell or Windows Terminal. Make the window at least 60 × 25 characters.
+4. **Play.** Run `build\QuadStack.exe` in Command Prompt, PowerShell or Windows Terminal. Make the window at least 80 × 25 characters. Windows Terminal shows the Vietnamese text best.
 5. **Run the tests.** `build.bat test` (the rules have no Windows code, so the tests also build with `g++` on Linux and macOS).
 
 ### Controls
@@ -39,15 +39,17 @@ QuadStack is a C++ console game for **Windows**, built on the lecturer's starter
 | `W` / `↑` | Rotate |
 | `S`, `X` / `↓` | Soft drop |
 | `Space` | Hard drop |
-| `P` | Pause / resume |
+| `P` / `Esc` | Pause / resume |
 | `R` | Restart |
-| `Q` / `Esc` | Back to menu (quit from the menu) |
+| `Q` | Back to menu |
+| `↑` `↓` + `Enter` | Choose in the menu and on the game over screen |
 
 ### Rules
 
 - The board is 10 × 20. Clearing 1 / 2 / 3 / 4 lines at once scores 100 / 300 / 500 / 800 × level.
 - Every 10 lines the level goes up. Blocks start at 1 cell per second and fall 10 ms faster after every cleared line (0.1 s per level), down to 0.1 s from level 10.
 - The game ends when a new block has no room at the top.
+- The best score is saved in `highscore.txt` in the folder you run the game from, and shown in the menu (Điểm cao).
 
 ## Project structure
 
@@ -57,7 +59,7 @@ src/          game source code (see docs/CODE_STRUCTURE.md)
   Board.*       10x20 board, collisions, line clears
   Game.*        game rules: score, level, speed, game over
   Console.*     Windows console: cursor, colours, keyboard
-  Renderer.*    menu, play screen, game over screen
+  Renderer.*    menu, help, high score, play screen, game over (report 3.8)
   main.cpp      program entry, game loop
 starter/      the lecturer's original Tetris.cpp, kept for reference (not built)
 tests/        rule tests (tests/test_game.cpp)

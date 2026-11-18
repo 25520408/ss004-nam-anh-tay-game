@@ -27,7 +27,7 @@ nguyên trong thư mục \texttt{starter/} để đối chiếu.
 Ngôn ngữ & C++17, biên dịch bằng \texttt{g++} (MinGW-w64) \\ \hline
 Thư viện & Thư viện chuẩn C++ và Windows API cho console (\texttt{windows.h}, \texttt{conio.h}); không dùng thư viện đồ hoạ ngoài \\ \hline
 Biên dịch, chạy & Chạy \texttt{build.bat}, sau đó mở \texttt{build\textbackslash QuadStack.exe} \\ \hline
-Kiểm thử & \texttt{build.bat test} chạy 95 phép kiểm tra cho phần luật chơi \\ \hline
+Kiểm thử & \texttt{build.bat test} chạy 99 phép kiểm tra cho phần luật chơi \\ \hline
 \end{tabular}
 \end{center}
 \renewcommand{\arraystretch}{1}
@@ -39,12 +39,17 @@ Sáu chức năng bắt buộc ở Mục 3.5 đều đã có trong bản Classic
     \item \textbf{Khối rơi:} 7 loại khối xuất hiện ngẫu nhiên ở giữa đỉnh bàn chơi 10×20 và tự rơi xuống.
     \item \textbf{Di chuyển, xoay:} trái, phải, rơi nhanh, thả thẳng, xoay 90°; không xuyên tường hay khối khác.
     \item \textbf{Xoá hàng, cộng điểm:} hàng đầy bị xoá, các hàng trên rơi xuống, điểm theo Bảng~\ref{tab:diem}.
-    \item \textbf{Xem trước khối:} khung NEXT bên phải bàn chơi.
-    \item \textbf{Cấp độ tăng tốc:} 10 hàng lên 1 cấp; mỗi hàng xoá được thì khối rơi nhanh hơn.
-    \item \textbf{Thua và chơi lại:} khối mới không có chỗ thì hiện GAME OVER, nhấn \phim{R} chơi lại, \phim{Q} về menu.
+    \item \textbf{Xem trước khối:} khung TIẾP THEO bên phải bàn chơi.
+    \item \textbf{Cấp độ tăng tốc:} 10 hàng lên 1 cấp, hiện chữ ``CẤP N!''; mỗi hàng xoá được thì khối rơi nhanh hơn.
+    \item \textbf{Thua và chơi lại:} khối mới không có chỗ thì các khối chuyển xám từ dưới lên, hiện hộp ``THUA RỒI!''
+          với hai lựa chọn Chơi lại và Về menu.
 \end{enumerate}
-Ngoài ra có màn hình menu và tạm dừng. Bốn chức năng mở rộng (giữ khối, khối bóng, lưu điểm cao, âm thanh)
-chưa làm trong bản này.
+Giao diện bám theo thiết kế ở Mục~\ref{sub:giaodien}: menu 4 nút (Bắt đầu, Điểm cao, Hướng dẫn, Thoát) chọn bằng
+\phim{↑}\,\phim{↓} và \phim{Enter}; màn chơi có bảng phím bên trái, bàn chơi ở giữa, khung TIẾP THEO, điểm, cấp độ,
+số hàng và kỷ lục bên phải; hàng bị xoá nháy trắng 0,2 giây; tạm dừng bằng \phim{P} hoặc \phim{Esc}.
+Điểm cao nhất được lưu vào file \texttt{highscore.txt} và hiện ở menu, ở màn thua có nhãn ``KỶ LỤC MỚI!''.
+Vì game chạy trên console nên chưa làm được font Be Vietnam Pro, màu chính xác theo mã hex và hình khối vẽ tay
+như bản Figma; ba chức năng mở rộng còn lại (giữ khối, khối bóng, âm thanh) chưa làm trong bản này.
 
 \subsection{Cấu trúc chương trình tổng thể}
 
@@ -94,8 +99,8 @@ Chương trình chia thành ba tầng (Hình~\ref{fig:kientruc}):
 \texttt{Board.h/.cpp} & Bàn chơi: kiểm tra va chạm, khoá khối, xoá hàng \\ \hline
 \texttt{Game.h/.cpp} & Luật chơi: sinh khối, di chuyển, xoay, rơi, điểm, cấp độ, tốc độ, tạm dừng, thua \\ \hline
 \texttt{Console.h/.cpp} & Đặt vị trí con trỏ, đổi màu, đọc phím trên console Windows \\ \hline
-\texttt{Renderer.h/.cpp} & Vẽ menu, màn chơi, khung thông tin, thông báo tạm dừng và thua \\ \hline
-\texttt{main.cpp} & Điểm vào chương trình: menu, vòng lặp game, quay về menu \\ \hline
+\texttt{Renderer.h/.cpp} & Vẽ menu, hướng dẫn, điểm cao, màn chơi, hiệu ứng nháy hàng, chữ ``CẤP N!'', tạm dừng và màn thua \\ \hline
+\texttt{main.cpp} & Điểm vào chương trình: menu, vòng lặp game, màn thua, đọc và lưu điểm cao \\ \hline
 \texttt{tests/test\_game.cpp} & Kiểm thử tự động cho \texttt{Block}, \texttt{Board}, \texttt{Game} \\ \hline
 \texttt{starter/Tetris.cpp} & Code khởi tạo của giảng viên, giữ nguyên để đối chiếu, không biên dịch \\ \hline
 \end{longtable}
@@ -219,7 +224,7 @@ Khi đọc và chạy thử code khởi tạo, nhóm ghi nhận các lỗi dư�
 
 \subsection{Kiểm thử}
 
-Phần luật chơi có 95 phép kiểm tra tự động trong \texttt{tests/test\_game.cpp}, chạy bằng \texttt{build.bat test}:
+Phần luật chơi có 99 phép kiểm tra tự động trong \texttt{tests/test\_game.cpp}, chạy bằng \texttt{build.bat test}:
 \begin{itemize}[leftmargin=*]
     \item Mỗi khối luôn có 4 ô ở mọi trạng thái xoay; xoay 4 lần trở về hình ban đầu; xoay rồi xoay ngược trả về như cũ.
     \item Khối O xoay không đổi; khối I nằm ngang xoay thành đứng.
@@ -227,6 +232,7 @@ Phần luật chơi có 95 phép kiểm tra tự động trong \texttt{tests/tes
     \item Xoá 1 hàng được 100 điểm, xoá 4 hàng được 800 điểm.
     \item Đủ 10 hàng thì lên cấp 2; tốc độ 1000 ms ở cấp 1, 900 ms ở cấp 2, dừng ở 100 ms từ cấp 10.
     \item Không đi xuyên tường; tạm dừng thì không di chuyển được; hết chỗ thì thua và chơi lại được.
+    \item Sau khi xoá hàng, dữ liệu cho hiệu ứng nháy trả về đúng hàng vừa đầy và chỉ trả về một lần.
 \end{itemize}
 Phần hiển thị và bàn phím được kiểm tra bằng cách chơi thử theo danh sách trong \texttt{docs/TESTING.md}.
 Trên GitHub, mỗi pull request vào \texttt{develop} được tự động chạy lại các kiểm thử và biên dịch game trên Windows.

@@ -52,8 +52,8 @@ Kept unchanged in `starter/` so the team and the lecturer can compare it with ou
 | `src/Board.h/.cpp` | `Board`: 10×20 field inside a border, collision check, locking, line clearing |
 | `src/Game.h/.cpp` | `Game`: rules only (spawn, move, rotate, drop, score, level, speed, pause, game over). No screen code, so it can be tested |
 | `src/Console.h/.cpp` | Windows console helpers: cursor, colours, keyboard |
-| `src/Renderer.h/.cpp` | Draws the menu, the play screen with the side panel, and the pause / game over messages |
-| `src/main.cpp` | Menu → play loop → back to menu |
+| `src/Renderer.h/.cpp` | Draws the screens from report section 3.8: menu, help, high score, play screen (keys left, board middle, info right), clear flash, level banner, pause and game over |
+| `src/main.cpp` | Menu → play loop → game over → back to menu; loads and saves the high score |
 | `tests/test_game.cpp` | Tests for `Block`, `Board`, `Game` |
 | `starter/Tetris.cpp` | Lecturer's original code, for reference only (not built) |
 
@@ -156,6 +156,11 @@ flowchart TD
 | Next-block preview | GDD must-have | `Renderer.cpp`, `drawNext()` |
 | Level up every 10 lines | GDD must-have | `Game::LINES_PER_LEVEL` |
 | Game over at the top, restart | GDD must-have | `Game::spawn()`, `R` key |
-| Menu, play and game over screens | Art & UI sketches | `renderer::drawMenu()`, `drawGame()` |
+| Menu with 4 buttons, ↑ ↓ + Enter | Report 3.8 | `renderer::drawMenu()`, `main()` |
+| Play screen: keys left, TIẾP THEO / ĐIỂM / CẤP ĐỘ / SỐ HÀNG right | Report 3.8 | `renderer::drawGame()` |
+| Cleared rows flash white 0.2 s, "CẤP N!" on level up | Report 3.8 | `Game::takeClearFlash()`, `play()` |
+| Pause with P or Esc | Report 3.8 | `Console.cpp` |
+| Game over: grey-out, THUA RỒI! box, KỶ LỤC MỚI!, Chơi lại / Về menu | Report 3.8 | `renderer::drawGameOver()`, `gameOver()` |
+| High score shown in the menu | Report 3.8 | `highscore.txt`, `loadBest()` / `saveBest()` |
 
-Not done yet (GDD "nice to have"): hold piece, ghost piece, saved high score, sound.
+Not done yet: hold piece (GIỮ box), ghost piece, sound. The console cannot match the 1280×720 Figma look exactly (fonts, 24-bit colours, sprites); a graphics version would be a separate decision for the team.
