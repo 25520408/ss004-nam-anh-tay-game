@@ -46,7 +46,7 @@ QuadStack is a C++ console game for **Windows**, built on the lecturer's starter
 ### Rules
 
 - The board is 10 × 20. Clearing 1 / 2 / 3 / 4 lines at once scores 100 / 300 / 500 / 800 × level.
-- Every 10 lines the level goes up. Blocks fall a little faster after every cleared line.
+- Every 10 lines the level goes up. Blocks start at 1 cell per second and fall 10 ms faster after every cleared line (0.1 s per level), down to 0.1 s from level 10.
 - The game ends when a new block has no room at the top.
 
 ## Project structure

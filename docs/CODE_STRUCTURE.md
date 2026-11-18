@@ -149,7 +149,7 @@ flowchart TD
 | `removeLine()` | Lecturer, week 2 | `Board::removeLines()` |
 | Square cells and border | Lecturer, week 2 | `Renderer.cpp`, `drawCell()` |
 | Rotation | Lecturer, week 2 | `Game::rotate()`, `Block::rotate()` |
-| Fall faster after every line clear | Lecturer, week 2 | `Game::fallDelay()` (2% faster per line) |
+| Fall faster after every line clear | Lecturer, week 2 | `Game::fallDelay()`: 1000 ms − 10 ms per line, at least 100 ms (matches report section 3.5: 0.1 s faster per level) |
 | `class Blocks` with polymorphic rotation | Lecturer, week 3 | `Block` + 7 subclasses, `rotate()` is `virtual` |
 | Falling, moving, rotating | GDD must-have | `Game` |
 | Line clears and scoring 100/300/500/800 × level | GDD must-have | `Game::lockAndClear()` |

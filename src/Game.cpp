@@ -1,12 +1,11 @@
 #include "Game.h"
 #include <algorithm>
-#include <cmath>
 
 namespace {
     const int LINE_SCORE[5] = { 0, 100, 300, 500, 800 };   // nhan them voi cap do
-    const int START_DELAY = 500;
-    const int MIN_DELAY = 80;
-    const double SPEED_UP = 0.98;   // moi hang xoa duoc thi roi nhanh hon 2%
+    const int START_DELAY = 1000;   // cap 1: 1 giay roi 1 o
+    const int STEP_PER_LINE = 10;   // moi hang xoa duoc nhanh them 10 ms, tuc 0,1 giay moi cap
+    const int MIN_DELAY = 100;      // tu cap 10 tro di
 }
 
 Game::Game(unsigned seed) : rng(seed) { reset(); }
@@ -93,6 +92,5 @@ void Game::lockAndClear() {
 }
 
 int Game::fallDelay() const {
-    int delay = (int)(START_DELAY * std::pow(SPEED_UP, lines));
-    return std::max(MIN_DELAY, delay);
+    return std::max(MIN_DELAY, START_DELAY - STEP_PER_LINE * lines);
 }

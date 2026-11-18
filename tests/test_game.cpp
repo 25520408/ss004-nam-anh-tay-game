@@ -122,6 +122,7 @@ static void testClearLineScoresAndSpeedsUp() {
 
 static void testLevelUpEveryTenLines() {
     Game game(2);
+    CHECK(game.fallDelay() == 1000);          // cap 1: 1 giay moi o
     for (int k = 0; k < 10; k++) {
         Board& board = game.boardForTest();
         board.init();
@@ -133,6 +134,22 @@ static void testLevelUpEveryTenLines() {
     }
     CHECK(game.getLines() == 10);
     CHECK(game.getLevel() == 2);
+    CHECK(game.fallDelay() == 900);           // moi cap nhanh them 0,1 giay
+}
+
+static void testSpeedStopsAtLevelTen() {
+    Game game(8);
+    for (int k = 0; k < 95; k++) {
+        Board& board = game.boardForTest();
+        board.init();
+        fillRow(board, Board::H - 2, 1);
+        IBlock* i = new IBlock();
+        i->rotate();
+        game.setCurrent(i, -1, Board::H - 5);
+        game.hardDrop();
+    }
+    CHECK(game.getLevel() == 10);
+    CHECK(game.fallDelay() == 100);           // nhanh nhat 0,1 giay tu cap 10
 }
 
 static void testFourLinesScoreTimesLevel() {
@@ -189,6 +206,7 @@ int main() {
     testCanPlaceRespectsWallsAndBlocks();
     testClearLineScoresAndSpeedsUp();
     testLevelUpEveryTenLines();
+    testSpeedStopsAtLevelTen();
     testFourLinesScoreTimesLevel();
     testGameOverWhenSpawnBlocked();
     testMovesStopAtWalls();
