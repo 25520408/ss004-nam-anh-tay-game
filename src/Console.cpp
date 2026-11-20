@@ -97,6 +97,9 @@ namespace console {
 
 void init() {
     SetConsoleOutputCP(CP_UTF8);       // in duoc tieng Viet co dau
+    // Gom ca khung hinh vao bo dem roi moi gui ra console mot lan (xem sleepMs), thay vi
+    // goi console cho tung ky tu: ve nhanh hon nhieu, het giat khi bam phim.
+    setvbuf(stdout, nullptr, _IOFBF, 1 << 16);
     DWORD mode = 0;
     if (GetConsoleMode(out(), &mode) && SetConsoleMode(out(), mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING))
         trueColor = true;
@@ -109,6 +112,10 @@ void init() {
 
 // fflush truoc khi doi vi tri hay mau, de chu da in khong bi to nham mau moi.
 void gotoXY(int x, int y) {
+    if (trueColor) {                   // ma ANSI: di chuyen con tro ma khong phai xa bo dem
+        printf("\x1b[%d;%dH", y + 1, x + 1);
+        return;
+    }
     fflush(stdout);
     COORD pos = { (SHORT)x, (SHORT)y };
     SetConsoleCursorPosition(out(), pos);
@@ -128,6 +135,10 @@ bool hasTrueColor() { return trueColor; }
 unsigned rgb(int color) { return rgbOf(color); }
 
 void setRgb(unsigned b, unsigned f) {
+    static unsigned lastB = 0xFFFFFFFF, lastF = 0xFFFFFFFF;
+    if (b == lastB && f == lastF) return;   // mau khong doi thi khong in lai ma mau
+    lastB = b;
+    lastF = f;
     printf("\x1b[48;2;%u;%u;%um\x1b[38;2;%u;%u;%um",
            b >> 16, (b >> 8) & 0xFF, b & 0xFF, f >> 16, (f >> 8) & 0xFF, f & 0xFF);
 }
@@ -170,7 +181,10 @@ Key readKey() {
     }
 }
 
-void sleepMs(int ms) { Sleep(ms); }
+void sleepMs(int ms) {
+    fflush(stdout);                    // gui khung hinh vua ve ra man hinh
+    Sleep(ms);
+}
 
 void restore() {
     if (trueColor) printf("\x1b[0m");
