@@ -21,4 +21,8 @@ Open a GitHub issue with the **Bug report** template, or add it to the Bug track
 
 ## Starter code status
 
-> Fill in after the first test run: does it run, and what issues were found.
+- **Run status:** Compiles and reaches the play screen, but is currently unplayable due to severe performance and game-loop bugs.
+- **Issues found on first run:**
+  1. **Severe lag / slow execution:** The game runs extremely slowly (very low frame/tick rate).
+  2. **High input delay:** Keyboard controls (moving and rotating pieces) respond with significant latency.
+  3. **Game cannot end:** The game over condition does not trigger when blocks reach the top of the board.
