@@ -1,0 +1,26 @@
+% Mục 3.4 – Bảng phím điều khiển, sửa cho đúng code thật (Nguyễn Minh Gia Bảo)
+% Cách dùng: trong Bao_cao.tex, thay đoạn từ "\paragraph{Điều khiển.}" đến
+% "\renewcommand{\arraystretch}{1}" ngay sau bảng phím bằng toàn bộ nội dung dưới đây.
+
+\paragraph{Điều khiển.} Bảng dưới là phím thật trong code của nhóm (file \texttt{src/Console.cpp}).
+Các phím \phim{A}, \phim{D}, \phim{X}, \phim{Q} giữ nguyên như code khởi tạo của giảng viên.
+Code khởi tạo chưa có phím xoay, nên nhóm bổ sung \phim{W}, các phím mũi tên và các phím còn lại.
+
+\renewcommand{\arraystretch}{1.35}
+\begin{center}
+\begin{tabular}{|C{4.4cm}|L{9.2cm}|}
+\hline
+\rowcolor{headgray}\textbf{Phím} & \textbf{Tác dụng} \\ \hline
+\phim{A} \ \phim{D} hoặc \phim{←} \ \phim{→} & Di chuyển khối sang trái hoặc sang phải \\ \hline
+\phim{W} hoặc \phim{↑} & Xoay khối 90° theo chiều kim đồng hồ \\ \hline
+\phim{S} \ \phim{X} hoặc \phim{↓} & Rơi nhanh: khối rơi xuống thêm một ô ngay lập tức \\ \hline
+\phim{Space} & Thả thẳng: khối rơi ngay xuống đáy và cố định \\ \hline
+\phim{P} hoặc \phim{Esc} & Tạm dừng, nhấn lại để chơi tiếp \\ \hline
+\phim{R} & Chơi lại từ đầu (khi đang chơi hoặc ở màn thua) \\ \hline
+\phim{Q} & Về menu; ở menu thì thoát game \\ \hline
+\phim{↑} \ \phim{↓} và \phim{Enter} & Chọn nút ở menu (Bắt đầu, Điểm cao, Hướng dẫn, Thoát) và ở màn thua (Chơi lại, Về menu) \\ \hline
+\end{tabular}
+\end{center}
+\renewcommand{\arraystretch}{1}
+
+Phím \phim{C} (giữ khối) sẽ được thêm khi nhóm làm chức năng mở rộng Giữ khối.

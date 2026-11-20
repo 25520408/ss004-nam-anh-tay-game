@@ -1,0 +1,161 @@
+#include <chrono>
+#include <ctime>
+#include <fstream>
+#include <vector>
+#include "Console.h"
+#include "Game.h"
+#include "Renderer.h"
+
+namespace {
+
+const char* HIGHSCORE_FILE = "highscore.txt";
+const int FLASH_MS = 200;        // hang bi xoa nhay trang 0,2 giay
+const int BANNER_MS = 1000;      // chu "CAP N!" hien 1 giay
+const int GREY_STEP_MS = 50;     // man thua: to xam tung hang tu duoi len, khoang 1 giay
+
+long long nowMs() {
+    using namespace std::chrono;
+    return duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
+}
+
+int loadBest() {
+    std::ifstream in(HIGHSCORE_FILE);
+    int best = 0;
+    in >> best;
+    return best;
+}
+
+void saveBest(int best) {
+    std::ofstream(HIGHSCORE_FILE) << best;
+}
+
+Key waitKey() {
+    Key key;
+    while ((key = console::readKey()) == KEY_NONE) console::sleepMs(20);
+    return key;
+}
+
+// Man thua. Tra ve true neu chon "Choi lai", false neu chon "Ve menu".
+bool gameOver(const Game& game, int& best) {
+    for (int row = Board::H - 2; row >= 1; row--) {
+        renderer::drawGreyOut(game, row);
+        console::sleepMs(GREY_STEP_MS);
+    }
+    bool newRecord = game.getScore() > best;
+    if (newRecord) {
+        best = game.getScore();
+        saveBest(best);
+    }
+
+    int selected = 0;   // "Choi lai" duoc chon san
+    renderer::drawGameOver(game, newRecord, selected);
+    while (true) {
+        Key key = waitKey();
+        if (key == KEY_ROTATE || key == KEY_SOFT_DROP || key == KEY_LEFT || key == KEY_RIGHT) {
+            selected = 1 - selected;
+            renderer::drawGameOver(game, newRecord, selected);
+        }
+        else if (key == KEY_ENTER)   return selected == 0;
+        else if (key == KEY_RESTART) return true;
+        else if (key == KEY_QUIT)    return false;
+    }
+}
+
+// Choi den khi nguoi choi ve menu.
+void play(Game& game, int& best) {
+    game.reset();
+    console::clear();
+    long long lastFall = nowMs();
+    long long bannerUntil = 0;
+    int lastLevel = 1;
+    bool redraw = true;
+
+    while (true) {
+        Key key = console::readKey();
+        if (key == KEY_QUIT) return;
+
+        switch (key) {
+            case KEY_RESTART:   game.reset(); lastLevel = 1; bannerUntil = 0; lastFall = nowMs(); break;
+            case KEY_PAUSE:     game.togglePause(); break;
+            case KEY_LEFT:      game.moveLeft(); break;
+            case KEY_RIGHT:     game.moveRight(); break;
+            case KEY_ROTATE:    game.rotate(); break;
+            case KEY_SOFT_DROP: game.softDrop(); lastFall = nowMs(); break;
+            case KEY_HARD_DROP: game.hardDrop(); lastFall = nowMs(); break;
+            default: break;
+        }
+        if (key != KEY_NONE) redraw = true;
+
+        if (!game.isOver() && !game.isPaused() && nowMs() - lastFall >= game.fallDelay()) {
+            game.tick();
+            lastFall = nowMs();
+            redraw = true;
+        }
+
+        Board before;
+        std::vector<int> rows;
+        if (game.takeClearFlash(before, rows)) {
+            renderer::drawClearFlash(before, rows);
+            console::sleepMs(FLASH_MS);
+            lastFall = nowMs();
+            redraw = true;
+        }
+        if (game.getLevel() > lastLevel) {
+            lastLevel = game.getLevel();
+            bannerUntil = nowMs() + BANNER_MS;
+            redraw = true;
+        }
+        if (bannerUntil && nowMs() >= bannerUntil) {
+            bannerUntil = 0;
+            redraw = true;
+        }
+
+        if (game.isOver()) {
+            renderer::drawGame(game, best, false);
+            if (!gameOver(game, best)) return;
+            game.reset();
+            console::clear();
+            lastLevel = 1;
+            bannerUntil = 0;
+            lastFall = nowMs();
+            redraw = true;
+            continue;
+        }
+
+        if (redraw) {
+            renderer::drawGame(game, best, bannerUntil != 0);
+            redraw = false;
+        }
+        console::sleepMs(10);
+    }
+}
+
+}
+
+int main() {
+    console::init();
+    Game game((unsigned)std::time(nullptr));
+    int best = loadBest();
+    int selected = 0;
+
+    console::clear();
+    renderer::drawMenu(selected);
+    while (true) {
+        Key key = waitKey();
+        if (key == KEY_ROTATE)    selected = (selected + renderer::MENU_ITEMS - 1) % renderer::MENU_ITEMS;
+        if (key == KEY_SOFT_DROP) selected = (selected + 1) % renderer::MENU_ITEMS;
+        if (key == KEY_QUIT || (key == KEY_ENTER && selected == 3)) break;
+
+        if (key == KEY_ENTER) {
+            console::clear();
+            if (selected == 0)      play(game, best);
+            else if (selected == 1) { renderer::drawHighScore(best); waitKey(); }
+            else if (selected == 2) { renderer::drawHelp(); waitKey(); }
+            console::clear();
+        }
+        renderer::drawMenu(selected);
+    }
+
+    console::clear();
+    return 0;
+}
