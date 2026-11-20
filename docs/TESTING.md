@@ -9,6 +9,8 @@
 - [ ] Line clears and scoring are correct.
 - [ ] Speed increases when the level goes up.
 - [ ] Game over triggers at the top and restart works.
+- [ ] The ghost piece shows where the falling piece will land and moves with it.
+- [ ] Colors, block shading and rounded frames look right (no broken characters, nothing cut off at 80x25).
 - [ ] No new issues in unrelated areas.
 
 Record each result as **PASS**, **FAIL** (with a description) or **NOT RUN** (with a reason).
