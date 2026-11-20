@@ -108,7 +108,7 @@ void drawNext(const Game& game) {
     }
 }
 
-void stat(int y, const char* label, int value, int valueColor = WHITE) {
+void drawStat(int y, const char* label, int value, int valueColor = WHITE) {
     char buf[16];
     snprintf(buf, sizeof buf, "%d", value);
     text(RIGHT_X, y, label, 16, BLACK, LIGHT_AQUA);
@@ -186,10 +186,10 @@ void drawGame(const Game& game, int best, bool levelBanner) {
 
     text(RIGHT_X, 1, "QUADSTACK", 16, BLACK, LIGHT_AQUA);
     drawNext(game);
-    stat(9,  "ĐIỂM",    game.getScore(), YELLOW);
-    stat(12, "CẤP ĐỘ",  game.getLevel());
-    stat(15, "SỐ HÀNG", game.getLines());
-    stat(18, "KỶ LỤC",  best > game.getScore() ? best : game.getScore());
+    drawStat(9,  "ĐIỂM",    game.getScore(), YELLOW);
+    drawStat(12, "CẤP ĐỘ",  game.getLevel());
+    drawStat(15, "SỐ HÀNG", game.getLines());
+    drawStat(18, "KỶ LỤC",  best > game.getScore() ? best : game.getScore());
 
     if (game.isPaused()) {
         boardBox(9, "TẠM DỪNG", "P hoặc Esc: chơi tiếp", WHITE, BLACK);

@@ -10,5 +10,5 @@ if /i "%1"=="test" (
     exit /b %errorlevel%
 )
 
-g++ -std=c++17 -O2 -Wall -Wextra -o build\QuadStack.exe src\Block.cpp src\Board.cpp src\Game.cpp src\Console.cpp src\Renderer.cpp src\main.cpp || exit /b 1
+g++ -std=c++17 -O2 -Wall -Wextra -static -o build\QuadStack.exe src\Block.cpp src\Board.cpp src\Game.cpp src\Console.cpp src\Renderer.cpp src\main.cpp || exit /b 1
 echo Built build\QuadStack.exe
