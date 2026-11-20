@@ -36,6 +36,6 @@
 
 ---
 
-## 4. Merge Decision
+## 3. Merge Decision
 
 - [x] **APPROVED** — Đủ điều kiện merge vào `main`.
