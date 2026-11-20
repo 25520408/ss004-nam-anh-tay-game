@@ -156,6 +156,6 @@ int main() {
         renderer::drawMenu(selected);
     }
 
-    console::clear();
+    console::restore();
     return 0;
 }

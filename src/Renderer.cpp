@@ -55,8 +55,8 @@ void centered(int x, int y, const char* s, int width, int bg, int fg) {
 // Moi o ve bang 2 ky tu de nhin vuong (ky tu console cao gap doi be ngang).
 void drawCell(char c, int bgOverride = -1) {
     if (c == ' ') {
-        console::setColor(BLACK, GRAY);
-        printf(" .");
+        console::setColor(BOARD_BG, GRID);
+        printf(" ·");
     } else {
         console::setColor(bgOverride >= 0 && c != '#' ? bgOverride : colorOf(c), BLACK);
         printf("  ");
@@ -152,7 +152,7 @@ void drawMenu(int selected) {
     }
     centered(0, 19, "↑ ↓ chọn   ·   Enter xác nhận", 76, BLACK, GRAY);
     text(2, 22, "Nhóm Năm Anh Tày · SS004.R11", 40, BLACK, GRAY);
-    text(66, 22, "v1.0", 8, BLACK, GRAY);
+    text(66, 22, "v0.2", 8, BLACK, GRAY);
 }
 
 void drawHelp() {
