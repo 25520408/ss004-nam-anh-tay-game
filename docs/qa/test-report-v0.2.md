@@ -2,7 +2,7 @@
 
 - **QA Owner:** Hoàng Thanh Duy
 - **Date:** 2026-11-21
-- **Branch / Commit tested:** `feat/classic-gameplay`
+- **Branch / Commit tested:** `main(v0.2)`
 - **Environment:** Windows Terminal (Windows 11) / CMD (80x25), C++ (g++ / MSVC)
 
 ---
