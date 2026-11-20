@@ -116,13 +116,20 @@ void gotoXY(int x, int y) {
 
 void setColor(int background, int foreground) {
     if (trueColor) {
-        unsigned b = rgbOf(background), f = rgbOf(foreground);
-        printf("\x1b[48;2;%u;%u;%um\x1b[38;2;%u;%u;%um",
-               b >> 16, (b >> 8) & 0xFF, b & 0xFF, f >> 16, (f >> 8) & 0xFF, f & 0xFF);
+        setRgb(rgbOf(background), rgbOf(foreground));
         return;
     }
     fflush(stdout);
     SetConsoleTextAttribute(out(), (WORD)((legacyOf(background) << 4) | legacyOf(foreground)));
+}
+
+bool hasTrueColor() { return trueColor; }
+
+unsigned rgb(int color) { return rgbOf(color); }
+
+void setRgb(unsigned b, unsigned f) {
+    printf("\x1b[48;2;%u;%u;%um\x1b[38;2;%u;%u;%um",
+           b >> 16, (b >> 8) & 0xFF, b & 0xFF, f >> 16, (f >> 8) & 0xFF, f & 0xFF);
 }
 
 void resetColor() { setColor(BLACK, LIGHT_GRAY); }

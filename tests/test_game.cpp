@@ -213,6 +213,35 @@ static void testPauseBlocksInput() {
     CHECK(game.moveLeft());
 }
 
+static int bottomRow(const Block& b) {
+    int bottom = 0;
+    for (int i = 0; i < Block::SIZE; i++)
+        for (int j = 0; j < Block::SIZE; j++) if (b.filled(i, j)) bottom = i;
+    return bottom;
+}
+
+static void testGhostLandsOnFloor() {
+    Game game(8);
+    const Board& board = game.getBoard();
+    int gy = game.ghostY();
+    CHECK(gy >= game.getY());
+    CHECK(board.canPlace(game.getCurrent(), game.getX(), gy));
+    CHECK(!board.canPlace(game.getCurrent(), game.getX(), gy + 1));
+    CHECK(gy + bottomRow(game.getCurrent()) == Board::H - 2);   // cham hang cuoi cua vung choi
+}
+
+static void testGhostStopsOnBlocks() {
+    Game game(9);
+    fillRow(game.boardForTest(), 15, 1);       // hang 15 gan day, chi trong cot 1
+    for (int r = 16; r < Board::H - 1; r++) fillRow(game.boardForTest(), r, 1);
+    while (game.moveRight()) {}                // khoi sat tuong phai, xa cot trong
+    int gy = game.ghostY();
+    CHECK(gy + bottomRow(game.getCurrent()) == 14);   // dung ngay tren hang 15
+    int before = game.getY();
+    game.ghostY();
+    CHECK(game.getY() == before);              // chi tinh, khong lam khoi roi
+}
+
 int main() {
     testBlocksHaveFourCells();
     testRotateFourTimesGivesSameShape();
@@ -229,6 +258,8 @@ int main() {
     testGameOverWhenSpawnBlocked();
     testMovesStopAtWalls();
     testPauseBlocksInput();
+    testGhostLandsOnFloor();
+    testGhostStopsOnBlocks();
 
     printf("%d passed, %d failed\n", passed, failed);
     return failed == 0 ? 0 : 1;

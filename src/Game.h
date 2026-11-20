@@ -22,6 +22,7 @@ public:
     void togglePause() { if (!over) paused = !paused; }
 
     int fallDelay() const;          // mili giay cho moi buoc roi
+    int ghostY() const;             // hang ma khoi dang roi se cham day (khoi bong)
 
     const Board& getBoard() const { return board; }
     const Block& getCurrent() const { return *current; }

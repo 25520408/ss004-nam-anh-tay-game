@@ -105,3 +105,9 @@ bool Game::takeClearFlash(Board& before, std::vector<int>& rows) {
 int Game::fallDelay() const {
     return std::max(MIN_DELAY, START_DELAY - STEP_PER_LINE * lines);
 }
+
+int Game::ghostY() const {
+    int gy = y;
+    while (board.canPlace(*current, x, gy + 1)) gy++;
+    return gy;
+}

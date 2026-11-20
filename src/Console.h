@@ -23,6 +23,9 @@ namespace console {
     void init();                       // bat UTF-8, mau 24-bit, co dinh cua so, an con tro
     void gotoXY(int x, int y);
     void setColor(int background, int foreground);
+    bool hasTrueColor();               // console co nhan mau 24-bit khong
+    unsigned rgb(int color);           // ma mau 0xRRGGBB cua mot mau trong bang
+    void setRgb(unsigned background, unsigned foreground);   // chi dung khi hasTrueColor()
     void resetColor();
     void clear();
     Key readKey();                     // KEY_NONE neu chua bam phim nao
