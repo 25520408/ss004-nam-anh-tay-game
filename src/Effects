@@ -1,0 +1,15 @@
+void flashRows(const std::vector<int>& rows) {
+    HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);
+    for (int t = 0; t < 2; ++t) {                       // nháy 2 lần
+        for (int phase = 0; phase < 2; ++phase) {
+            WORD color = phase == 0 ? (BACKGROUND_RED | BACKGROUND_GREEN | BACKGROUND_BLUE | BACKGROUND_INTENSITY)
+                                    : 0;                // trắng sáng ↔ đen
+            SetConsoleTextAttribute(h, color);
+            for (int r : rows) {
+                SetConsoleCursorPosition(h, {(SHORT)BOARD_X, (SHORT)(BOARD_Y + r)});
+                std::cout << std::string(BOARD_WIDTH * 2, ' ');  // 1 ô = 2 ký tự
+            }
+            Sleep(50);
+        }
+    }
+}
