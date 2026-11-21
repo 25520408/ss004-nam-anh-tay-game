@@ -1,3 +1,4 @@
+// Gọi trong Board/Game, TRƯỚC khi xoá các hàng đầy
 void flashRows(const std::vector<int>& rows) {
     HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);
     for (int t = 0; t < 2; ++t) {                       // nháy 2 lần
