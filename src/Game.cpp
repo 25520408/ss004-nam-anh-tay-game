@@ -1,4 +1,5 @@
 #include "Game.h"
+#include "SoundManager.h"
 #include <algorithm>
 
 namespace {
@@ -8,7 +9,10 @@ namespace {
     const int MIN_DELAY = 100;      // tu cap 10 tro di
 }
 
-Game::Game(unsigned seed) : rng(seed) { reset(); }
+Game::Game(unsigned seed) : rng(seed) {
+    SoundManager::init();           // AM THANH: mo file mot lan khi tao game
+    reset();
+}
 
 void Game::reset() {
     board.init();
@@ -20,6 +24,7 @@ void Game::reset() {
     flashRows.clear();
     next.reset(randomBlock());
     spawn();
+    SoundManager::playMusic();      // AM THANH: bat nhac nen khi bat dau / choi lai
 }
 
 Block* Game::randomBlock() {
@@ -32,7 +37,11 @@ void Game::spawn() {
     next.reset(randomBlock());
     x = (Board::W - Block::SIZE) / 2;
     y = 1;
-    if (!board.canPlace(*current, x, y)) over = true;
+    if (!board.canPlace(*current, x, y)) {
+        over = true;
+        SoundManager::stopMusic();          // AM THANH: thua thi tat nhac nen
+        SoundManager::play("gameover");     // AM THANH: phat tieng thua
+    }
 }
 
 bool Game::canMove(int dx, int dy) const {
@@ -42,12 +51,14 @@ bool Game::canMove(int dx, int dy) const {
 bool Game::moveLeft() {
     if (over || paused || !canMove(-1, 0)) return false;
     x--;
+    SoundManager::play("move");             // AM THANH
     return true;
 }
 
 bool Game::moveRight() {
     if (over || paused || !canMove(1, 0)) return false;
     x++;
+    SoundManager::play("move");             // AM THANH
     return true;
 }
 
@@ -57,7 +68,11 @@ bool Game::rotate() {
     // Neu sat tuong hoac vuong khoi khac thi thu dich sang trai/phai mot chut.
     const int kicks[] = { 0, -1, 1, -2, 2 };
     for (int dx : kicks)
-        if (canMove(dx, 0)) { x += dx; return true; }
+        if (canMove(dx, 0)) {
+            x += dx;
+            SoundManager::play("rotate");   // AM THANH
+            return true;
+        }
     current->rotateBack();
     return false;
 }
@@ -83,13 +98,18 @@ void Game::tick() {
 
 void Game::lockAndClear() {
     board.lock(*current, x, y);
+    SoundManager::play("drop");             // AM THANH: khoi cham day
     flashRows = board.fullRows();
     if (!flashRows.empty()) flashBoard = board;
     int removed = board.removeLines();
     if (removed > 0) {
+        int oldLevel = level;
         score += LINE_SCORE[std::min(removed, 4)] * level;
         lines += removed;
         level = lines / LINES_PER_LEVEL + 1;
+        SoundManager::play(removed >= 4 ? "tetris" : "clear");  // AM THANH: 4 hang la tetris
+        if (level > oldLevel)
+            SoundManager::play("levelup");                      // AM THANH: len cap
     }
     spawn();
 }
