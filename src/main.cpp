@@ -12,7 +12,7 @@ const char* HIGHSCORE_FILE = "highscore.txt";
 const int FLASH_MS = 200;        // hang bi xoa nhay trang 0,2 giay
 const int BANNER_MS = 1000;      // chu "CAP N!" hien 1 giay
 const int GREY_STEP_MS = 50;     // man thua: to xam tung hang tu duoi len, khoang 1 giay
-
+const int BLINK_MS = 450;        // khung "KỶ LỤC MỚI!" nhấp nháy mỗi 0,45 giây
 long long nowMs() {
     using namespace std::chrono;
     return duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
@@ -37,27 +37,44 @@ Key waitKey() {
 
 // Man thua. Tra ve true neu chon "Choi lai", false neu chon "Ve menu".
 bool gameOver(const Game& game, int& best) {
-    for (int row = Board::H - 2; row >= 1; row--) {
-        renderer::drawGreyOut(game, row);
-        console::sleepMs(GREY_STEP_MS);
-    }
-    bool newRecord = game.getScore() > best;
+    // Kỷ lục: so sánh với kỷ lục CŨ, chỉ ghi file khi phá kỷ lục.
+    int oldBest = best;
+    bool newRecord = game.getScore() > oldBest;
     if (newRecord) {
         best = game.getScore();
         saveBest(best);
     }
 
+    // Hiệu ứng: lớp phủ #0F1020 70% (thay cho vòng drawGreyOut cũ), rồi hộp mở ra.
+    renderer::drawGameOverFade(game);
+    renderer::drawGameOverOpen();
+    while (console::readKey() != KEY_NONE) {}   // bỏ phím đang bấm dở khi lúc thua
+
     int selected = 0;   // "Choi lai" duoc chon san
-    renderer::drawGameOver(game, newRecord, selected);
+    bool blink = true;
+    long long lastBlink = nowMs();
+    renderer::drawGameOver(game, newRecord, selected, oldBest, blink);
+
     while (true) {
-        Key key = waitKey();
-        if (key == KEY_ROTATE || key == KEY_SOFT_DROP || key == KEY_LEFT || key == KEY_RIGHT) {
-            selected = 1 - selected;
-            renderer::drawGameOver(game, newRecord, selected);
-        }
+        Key key = console::readKey();
+        int before = selected;
+
+        if (key == KEY_LEFT)                                selected = 0;
+        else if (key == KEY_RIGHT)                          selected = 1;
+        else if (key == KEY_ROTATE || key == KEY_SOFT_DROP) selected = 1 - selected;
         else if (key == KEY_ENTER)   return selected == 0;
         else if (key == KEY_RESTART) return true;
         else if (key == KEY_QUIT)    return false;
+
+        if (selected != before)
+            renderer::drawGameOverButtons(selected);          // chi ve lai 2 nut
+
+        if (newRecord && nowMs() - lastBlink >= BLINK_MS) {   // nhap nhay khung ky luc
+            blink = !blink;
+            lastBlink = nowMs();
+            renderer::drawGameOverRecord(newRecord, oldBest, blink);
+        }
+        console::sleepMs(20);
     }
 }
 
