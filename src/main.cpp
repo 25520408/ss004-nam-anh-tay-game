@@ -11,8 +11,9 @@ namespace {
 const char* HIGHSCORE_FILE = "highscore.txt";
 const int FLASH_MS = 200;        // hang bi xoa nhay trang 0,2 giay
 const int BANNER_MS = 1000;      // chu "CAP N!" hien 1 giay
-const int GREY_STEP_MS = 50;     // man thua: to xam tung hang tu duoi len, khoang 1 giay
-const int BLINK_MS = 450;        // khung "KỶ LỤC MỚI!" nhấp nháy mỗi 0,45 giây
+const int GREY_STEP_MS = 50;     // (khong con dung: man thua da doi sang lop phu mo)
+const int BLINK_MS = 450;        // MOI: khung "KY LUC MOI!" nhap nhay moi 0,45 giay
+
 long long nowMs() {
     using namespace std::chrono;
     return duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
@@ -37,7 +38,7 @@ Key waitKey() {
 
 // Man thua. Tra ve true neu chon "Choi lai", false neu chon "Ve menu".
 bool gameOver(const Game& game, int& best) {
-    // Kỷ lục: so sánh với kỷ lục CŨ, chỉ ghi file khi phá kỷ lục.
+    // Ky luc: so sanh voi ky luc CU, chi ghi file khi pha ky luc.
     int oldBest = best;
     bool newRecord = game.getScore() > oldBest;
     if (newRecord) {
@@ -45,10 +46,10 @@ bool gameOver(const Game& game, int& best) {
         saveBest(best);
     }
 
-    // Hiệu ứng: lớp phủ #0F1020 70% (thay cho vòng drawGreyOut cũ), rồi hộp mở ra.
+    // Hieu ung: lop phu #0F1020 70% (thay cho vong drawGreyOut cu), roi hop ket qua mo ra.
     renderer::drawGameOverFade(game);
     renderer::drawGameOverOpen();
-    while (console::readKey() != KEY_NONE) {}   // bỏ phím đang bấm dở khi lúc thua
+    while (console::readKey() != KEY_NONE) {}   // bo phim dang bam do luc thua
 
     int selected = 0;   // "Choi lai" duoc chon san
     bool blink = true;
