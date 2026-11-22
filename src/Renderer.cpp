@@ -304,6 +304,83 @@ void button(int y, const char* label, bool selected) {
 }
 
 namespace renderer {
+const int      OV_W     = 30;
+const int      OV_H     = 18;
+const int      OV_Y     = 3;                // hộp nằm giữa theo chiều dọc: dòng 3..20
+const int      OV_BG    = BOARD_BG;
+const int      OV_EDGE  = LIGHT_GRAY;
+const unsigned OV_COLOR = 0x0F1020;         // màu lớp phủ #0F1020
+
+int ovX() { return (console::COLS - OV_W) / 2; }
+
+// Trộn màu rgb với màu phủ over theo pct% (pct = 70 -> lớp phủ 70%).
+unsigned blend(unsigned rgb, unsigned over, int pct) {
+    unsigned out = 0;
+    for (int shift = 16; shift >= 0; shift -= 8) {
+        int c = (rgb >> shift) & 0xFF, o = (over >> shift) & 0xFF;
+        out |= (unsigned)(c * (100 - pct) / 100 + o * pct / 100) << shift;
+    }
+    return out;
+}
+
+// Một ô bàn chơi bị phủ tối pct%. Chỉ dùng khi console có true color.
+void dimCell(char c, int pct) {
+    if (c == ' ') {
+        console::setRgb(blend(console::rgb(BOARD_BG), OV_COLOR, pct),
+                        blend(console::rgb(GRID),     OV_COLOR, pct));
+        printf(" ·");
+    } else if (c == '#') {
+        unsigned g = blend(console::rgb(GRAY), OV_COLOR, pct);
+        console::setRgb(g, g);
+        printf("  ");
+    } else {
+        unsigned b = console::rgb(colorOf(c));
+        unsigned light = shade(b, 35), dark = shade(b, -30);
+        console::setRgb(blend(b, OV_COLOR, pct),    blend(light, OV_COLOR, pct)); printf("▀");
+        console::setRgb(blend(dark, OV_COLOR, pct), blend(light, OV_COLOR, pct)); printf("▀");
+    }
+}
+
+void dimBoard(const Board& board, int pct) {
+    for (int i = 0; i < Board::H; i++) {
+        console::gotoXY(BOARD_X, BOARD_Y + i);
+        for (int j = 0; j < Board::W; j++) dimCell(board.at(i, j), pct);
+    }
+}
+
+// Khung hộp bo góc, nền đặc. Dùng cho cả hiệu ứng mở hộp lẫn khung cuối.
+void ovFrame(int top, int h) {
+    int x = ovX();
+    console::setColor(OV_BG, OV_EDGE);
+    console::gotoXY(x, top);
+    printf("╭"); repeat("─", OV_W - 2); printf("╮");
+    for (int i = 1; i < h - 1; i++) {
+        console::gotoXY(x, top + i);
+        printf("│"); repeat(" ", OV_W - 2); printf("│");
+    }
+    console::gotoXY(x, top + h - 1);
+    printf("╰"); repeat("─", OV_W - 2); printf("╯");
+}
+
+// Hàng thông số: nhãn sát trái, giá trị sát phải.
+void ovStat(int y, const char* label, int value) {
+    char buf[16];
+    snprintf(buf, sizeof buf, "%d", value);
+    int x = ovX();
+    text(x + 3, y, label, 10, OV_BG, GRAY);
+    text(x + OV_W - 3 - textWidth(buf), y, buf, textWidth(buf), OV_BG, WHITE);
+}
+
+// Nút 3 dòng kiểu nút menu (▄ ▀). Chọn = vàng, không chọn = xám.
+void ovButton(int bx, int y, const char* label, bool selected) {
+    const int w = 12;
+    int fill = selected ? YELLOW : GRAY;
+    console::setColor(OV_BG, fill);
+    console::gotoXY(bx, y);     repeat("▄", w);
+    centered(bx, y + 1, label, w, fill, selected ? BLACK : WHITE);
+    console::setColor(OV_BG, fill);
+    console::gotoXY(bx, y + 2); repeat("▀", w);
+}
 
 void drawMenu(int selected) {
     const char* items[MENU_ITEMS] = { "Bắt đầu", "Điểm cao", "Hướng dẫn", "Thoát" };
