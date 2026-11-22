@@ -451,29 +451,76 @@ void drawGreyOut(const Game& game, int fromRow) {
     console::resetColor();
 }
 
-void drawGameOver(const Game& game, bool newRecord, int selected) {
-    char line[32];
-    int y = 4;
-    boxTop(y++, RED, WHITE);
-    boxLine(y++, "", RED, WHITE, WHITE);
-    boxLine(y++, "THUA RỒI!", RED, WHITE, WHITE);
-    boxLine(y++, "", RED, WHITE, WHITE);
-    snprintf(line, sizeof line, "Điểm    %8d", game.getScore());
-    boxLine(y++, line, RED, WHITE, WHITE);
-    snprintf(line, sizeof line, "Cấp độ  %8d", game.getLevel());
-    boxLine(y++, line, RED, WHITE, WHITE);
-    snprintf(line, sizeof line, "Số hàng %8d", game.getLines());
-    boxLine(y++, line, RED, WHITE, WHITE);
-    boxLine(y++, newRecord ? "KỶ LỤC MỚI!" : "", RED, YELLOW, WHITE);
-    boxLine(y++, "", RED, WHITE, WHITE);
-    const char* options[2] = { "Chơi lại", "Về menu" };
-    for (int k = 0; k < 2; k++) {
-        if (k == selected) boxLine(y++, options[k], YELLOW, BLACK, WHITE, RED);
-        else               boxLine(y++, options[k], RED, WHITE, WHITE);
+void drawGameOverFade(const Game& game) {
+    if (!console::hasTrueColor()) {
+        drawBoardCells(game.getBoard(), nullptr, 0);
+        console::resetColor();
+        return;
     }
-    boxLine(y++, "", RED, WHITE, WHITE);
-    boxLine(y++, "↑ ↓ chọn · Enter", RED, LIGHT_GRAY, WHITE);
-    boxBottom(y, RED, WHITE);
+    const int steps[] = { 20, 40, 55, 70 };
+    for (int pct : steps) {
+        dimBoard(game.getBoard(), pct);
+        console::resetColor();
+        fflush(stdout);
+        console::sleepMs(40);
+    }
+}
+void drawGameOverOpen() {
+    for (int y = 0; y < 24; y++) {
+        text(0, y, "", BOARD_X, BLACK);
+        text(BOARD_X + Board::W * 2, y, "", console::COLS - (BOARD_X + Board::W * 2), BLACK);
+    }
+    int cy = OV_Y + OV_H / 2;
+    for (int h = 3; h < OV_H; h += 3) {
+        ovFrame(cy - h / 2, h);
+        fflush(stdout);
+        console::sleepMs(25);
+    }
+    ovFrame(OV_Y, OV_H);
+    console::resetColor();
+}
+void drawGameOverRecord(bool newRecord, int best, bool blinkOn) {
+    int x = ovX(), y = OV_Y + 8;
+    for (int r = 0; r < 3; r++) text(x + 1, y + r, "", OV_W - 2, OV_BG, OV_EDGE);
+
+    if (newRecord) {
+        const int w = 19;
+        int bx = x + (OV_W - w) / 2;
+        int c = blinkOn ? YELLOW : ORANGE;
+        console::setColor(OV_BG, c);
+        console::gotoXY(bx, y);     printf("╭"); repeat("─", w - 2); printf("╮");
+        console::gotoXY(bx, y + 1); printf("│");
+        centered(bx + 1, y + 1, "★ KỶ LỤC MỚI! ★", w - 2, OV_BG, c);
+        console::setColor(OV_BG, c);
+        printf("│");
+        console::gotoXY(bx, y + 2); printf("╰"); repeat("─", w - 2); printf("╯");
+    } else {
+        char buf[40];
+        snprintf(buf, sizeof buf, "Điểm kỷ lục: %d", best);
+        centered(x + 1, y + 1, buf, OV_W - 2, OV_BG, LIGHT_GRAY);
+    }
+    console::resetColor();
+}
+void drawGameOverButtons(int selected) {
+    int x = ovX(), y = OV_Y + 12;
+    const int bw = 12, gap = 2;
+    int bx = x + (OV_W - (bw * 2 + gap)) / 2;
+    ovButton(bx,            y, "CHƠI LẠI", selected == 0);
+    ovButton(bx + bw + gap, y, "VỀ MENU",  selected == 1);
+    centered(x + 1, OV_Y + 16, selected == 0 ? "Nhấn Enter để chơi lại"
+                                             : "Nhấn Enter để về menu",
+             OV_W - 2, OV_BG, GRAY);
+    console::resetColor();
+}
+void drawGameOver(const Game& game, bool newRecord, int selected, int best, bool blinkOn) {
+    int x = ovX();
+    ovFrame(OV_Y, OV_H);
+    centered(x + 1, OV_Y + 2, "THUA RỒI!", OV_W - 2, OV_BG, LIGHT_RED);
+    ovStat(OV_Y + 4, "Điểm",    game.getScore());
+    ovStat(OV_Y + 5, "Cấp độ",  game.getLevel());
+    ovStat(OV_Y + 6, "Số hàng", game.getLines());
+    drawGameOverRecord(newRecord, best, blinkOn);
+    drawGameOverButtons(selected);
     console::resetColor();
 }
 
