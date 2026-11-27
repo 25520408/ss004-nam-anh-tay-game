@@ -21,12 +21,12 @@ bản họp trên Notion, thông báo từ courses.uit.edu.vn và Slack lớp.}
 \endhead
 07/11 & Họp khởi động (online, 17 phút, 5/5 người) & Chốt làm tiếp game của giảng viên thay vì làm game mới; chốt 5 vai trò \\ \hline
 08/11 -- 09/11 & Dựng công cụ & Đông Dương tạo kho GitHub (nhánh \texttt{main}, \texttt{develop}, mẫu PR, CI cơ bản) và trang Notion; nhóm dùng Slack của lớp để trao đổi \\ \hline
-09/11 -- 13/11 & Báo cáo tuần 1 & Mục 1--3 trên Overleaf, hợp đồng đủ 5 chữ ký, biểu quyết tên QuadStack (11/11), GDD khung, phác thảo 3 màn hình và bảng màu trên Figma; nộp link Overleaf 13/11 \\ \hline
+09/11 -- 13/11 & Báo cáo tuần 1 & Mục 1--3 trên Overleaf, hợp đồng đủ 5 chữ ký, mở biểu quyết tên QuadStack ngày 10/11, GDD khung, phác thảo 3 màn hình và bảng màu trên Figma. Nộp link Overleaf ngày 13/11. \\ \hline
 14/11 & Giảng viên giao việc tuần 2, 3 & removeLine, ô vuông, xoay, tăng tốc; đổi sang \texttt{class Blocks} dùng đa hình; viết tài liệu kỹ thuật \\ \hline
 18/11 -- 21/11 & Lập trình bản Classic & Gia Bảo làm PR \#4 (6 thành phần code, 99 kiểm thử, tài liệu) và file CI (PR \#5); Đông Dương chạy thử, gộp PR \#4 tối 20/11, đưa file CI vào qua PR \#6 và phát hành v0.1 rạng sáng 21/11 \\ \hline
 21/11 & Giao diện v0.2 & Đông Dương làm PR \#8, \#9, \#10: màu theo bảng màu Figma, cửa sổ cố định, khối nổi, logo, khối bóng, sửa trễ phím; phát hành v0.2 \\ \hline
 21/11 -- 22/11 & Tính năng thêm và kiểm thử & Minh Thành làm âm thanh (PR \#13), Duy Bảo làm màn thua mới (PR \#14), Thanh Duy viết báo cáo QA v0.2 (PR \#12); Đông Dương ghép Mục 3.4 và Mục 5 vào báo cáo \\ \hline
-23/11 -- 27/11 & Rà soát và hoàn thiện báo cáo & Rà PR \#13 và \#14, soạn nháp nhận xét, viết các mục tuần 3 và chuẩn bị vấn đáp \\ \hline
+23/11 -- 27/11 & Rà soát và hoàn thiện báo cáo & Rà PR \#13 và \#14, đăng nhận xét trên GitHub, viết các mục tuần 3 và chuẩn bị vấn đáp \\ \hline
 \end{longtable}
 \renewcommand{\arraystretch}{1}
 
@@ -113,8 +113,8 @@ Quản lý thời gian & Hạn theo ngày trên Notion, mốc phát hành & Bài
 \section{ĐÁNH GIÁ VIỆC THỰC HIỆN HỢP ĐỒNG NHÓM}
 \label{sec:danhgia}
 
-Bảng dưới đây tự đánh giá mức thực hiện các cam kết chung dựa trên dấu vết dự án.
-Điểm định lượng sẽ được điền sau khi đối chiếu tên tiêu chí, thang điểm và trọng số với Điều 4 của hợp đồng nhóm.
+Bảng dưới đây đối chiếu cam kết chung của nhóm. Phần tự đánh giá của Gia Bảo áp dụng các mức điểm trong
+Điều 4 của \href{https://www.overleaf.com/project/6aef15f5c2b88b3db0a4bba9}{hợp đồng nhóm} cho các bằng chứng đã đối chiếu.
 
 \subsection{Đối chiếu các điều khoản chung}
 
@@ -123,11 +123,30 @@ Bảng dưới đây tự đánh giá mức thực hiện các cam kết chung d
 \hline
 \rowcolor{headgray}\textbf{Điều khoản} & \textbf{Mức thực hiện} & \textbf{Bằng chứng} \\ \hline
 \endhead
-Biểu quyết cần ít nhất 4/5 người & Đạt & Tên QuadStack chốt bằng biểu quyết ngày 11/11 (Mục 1.4) \\ \hline
+Biểu quyết cần ít nhất 4/5 người & Đạt & Cuộc biểu quyết tên QuadStack mở ngày 10/11 và kết thúc với 5/5 phiếu đồng ý (Mục 1.4) \\ \hline
 Cập nhật trạng thái việc trước 20:00 mỗi ngày & Một phần & Nhiều thẻ được cập nhật dồn vào 20--21/11; một số việc đã xong nhưng trạng thái còn ``Đang làm'' \\ \hline
 Không đẩy thẳng lên \texttt{main}, \texttt{develop} & Một phần & Code chính vào \texttt{develop} qua 6 pull request (\#2, \#4, \#6, \#8, \#9, \#10); nhưng ngày 21/11 có 16 commit đẩy thẳng lên \texttt{main} và 1 commit đẩy thẳng lên \texttt{develop} (xoá \texttt{highscore.txt}) \\ \hline
 Ghi biên bản mỗi buổi họp & Chưa đạt & Notion mới có biên bản buổi 07/11 \\ \hline
-Mỗi PR có QA chạy thử, nhóm trưởng duyệt & Một phần & PR \#4 có kết quả chạy thử và được duyệt trước khi gộp; PR \#12 bị yêu cầu sửa. Nhưng PR \#6 đến \#11 do nhóm trưởng tự mở và tự gộp sau 1--29 phút, không có QA hay review \\ \hline
+Mỗi PR có QA chạy thử, nhóm trưởng duyệt & Một phần & PR \#4 có bình luận QA đạt của nhóm trưởng trước khi gộp. PR \#12 bị yêu cầu sửa. PR \#6 đến \#11 do nhóm trưởng tự mở và tự gộp sau 1--29 phút, không có QA hay review \\ \hline
+\end{longtable}
+\renewcommand{\arraystretch}{1}
+
+\subsection{Tự đánh giá của Gia Bảo theo Điều 4}
+
+Điều 4 quy định bốn tiêu chí, tổng 100 điểm. Để tính điểm tiến độ, bản tự đánh giá tạm lấy trung bình tám việc
+của Gia Bảo. Mốc bàn giao là lần đầu nội dung tương ứng được gửi trong PR. Các hạn chỉ ghi ngày trên
+\href{https://app.notion.com/p/Qu-n-l-41105bf144b981038567c7dc62f6937e}{Notion} được tính đến hết ngày tại Việt Nam.
+
+\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{|L{3.9cm}|C{2.5cm}|L{7.8cm}|}
+\hline
+\rowcolor{headgray}\textbf{Tiêu chí} & \textbf{Điểm tạm tính} & \textbf{Bằng chứng và cách tính} \\ \hline
+\endhead
+Hoàn thành deadline & 22/40 & Ba việc tuần 1 hạn 10--12/11, có bản bàn giao trong PR ngày 18/11, mỗi việc 0/40. Tài liệu kỹ thuật, bài kiểm thử và CI có hạn 18/11, bàn giao đúng ngày trong \href{https://github.com/25520408/ss004-nam-anh-tay-game/pull/4}{PR \#4} và \href{https://github.com/25520408/ss004-nam-anh-tay-game/pull/5}{PR \#5}, mỗi việc 32/40. Bản Classic và giao diện hạn 20/11 có trong PR \#4 từ 18/11, mỗi việc 40/40. Trung bình tám việc là 22/40. \\ \hline
+Chất lượng công việc & 24/30 & Bản Classic ở PR \#4 có một lượt sửa để tương thích MinGW 14.2 trước khi được gộp. Nhóm trưởng xác nhận các ca chơi thử đều đạt. Bản tự đánh giá áp dụng mức Tốt cho đầu ra kỹ thuật có bằng chứng QA. \\ \hline
+Tham gia họp nhóm & Chờ xác nhận & \href{https://app.notion.com/p/H-p-07-11-2026-Ch-n-h-ng-game-v-chu-n-b-b-o-c-o-tu-n-1-625a4a0f25844ea5872b19cd0ac9369a}{Biên bản 07/11} ghi Gia Bảo có mặt. Biên bản hiện có chưa xác nhận giờ vào họp hoặc đủ dữ liệu để chọn một mức trong thang 15 điểm. \\ \hline
+Đóng góp ý tưởng & 12/15 & Biên bản 07/11 ghi nhận một đề xuất của Gia Bảo: phát triển từ game của giảng viên để tiết kiệm thời gian. Tạm áp dụng mức Tốt theo số ý kiến ghi trong buổi có biên bản. \\ \hline
+\textbf{Tạm tính} & \textbf{58/85} & Tổng ba tiêu chí đã có điểm. Tổng trên thang 100 sẽ được chốt khi xác nhận điểm họp nhóm. \\ \hline
 \end{longtable}
 \renewcommand{\arraystretch}{1}
 
@@ -139,7 +158,7 @@ Mỗi PR có QA chạy thử, nhóm trưởng duyệt & Một phần & PR \#4 c�
 \rowcolor{headgray}\textbf{Thành viên} & \textbf{Đã hoàn thành (bằng chứng)} & \textbf{Cần cải thiện} \\ \hline
 \endhead
 Trịnh Nguyễn Đông Dương & Tạo GitHub, Notion; Mục 2; góp ý GDD; duyệt và gộp PR \#4; PR \#6, \#8, \#9, \#10; phát hành v0.1, v0.2; ghép báo cáo (9/9 PR được gộp) & Việc ``Định dạng báo cáo bản cuối'' còn Cần làm \\ \hline
-Nguyễn Minh Gia Bảo & Đọc code khởi tạo, README, Mục 3.4, Mục 5; PR \#4 (bản Classic, 99 kiểm thử); file CI (PR \#5, vào \texttt{develop} qua PR \#6); rà PR \#13 và \#14, soạn nháp nhận xét & Ba việc tuần 1 (hạn 10--12/11) trễ khoảng một tuần, xong cùng PR \#4 \\ \hline
+Nguyễn Minh Gia Bảo & Đọc code khởi tạo, viết README, Mục 3.4 và Mục 5. Làm bản Classic và 99 kiểm thử qua PR \#4. Soạn CI trong PR \#5, được đưa vào \texttt{develop} qua PR \#6. Đã đăng nhận xét trên PR \#13 và \#14. & Ba việc tuần 1 (hạn 10--12/11) trễ khoảng một tuần, xong cùng PR \#4 \\ \hline
 Bùi Duy Bảo & Mục 3.1--3.3; gom ý tưởng, tổ chức biểu quyết; GDD (sửa theo góp ý); PR \#14 màn thua mới & Tiêu đề commit chưa theo mẫu \texttt{loại: mô tả} \\ \hline
 Nguyễn Minh Thành & Mục 3.5--3.7; thiết kế 3 màn hình và bảng màu trên Figma; PR \#13 âm thanh & PR \#13 còn thiếu file âm thanh và vô tình bỏ bước chạy kiểm thử trong CI; có commit đẩy thẳng lên \texttt{main} \\ \hline
 Hoàng Thanh Duy & Mục 1, hợp đồng và chữ ký; mẫu báo lỗi; chạy thử code khởi tạo; báo cáo QA v0.2 (PR \#12) & Biên bản họp mới có 1 buổi; PR \#12 cần sửa theo góp ý \\ \hline
