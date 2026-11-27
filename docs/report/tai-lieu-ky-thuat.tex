@@ -166,7 +166,8 @@ theo nhịp thời gian. Ngoài ra:
     \item \textbf{Cửa sổ cố định 80×25, font Consolas 20:} tắt kéo giãn, phóng to, thanh cuộn và chế độ bôi đen
           bằng chuột (bấm chuột vào cửa sổ cũ làm game dừng). Khi thoát, \texttt{restore()} trả cửa sổ về như cũ.
     \item \textbf{Màu 24-bit:} nếu console hỗ trợ mã ANSI (Windows 10 trở lên), màu được in đúng mã hex của bảng màu
-          ở Mục~\ref{sub:giaodien}; console cũ tự lùi về 16 màu gần nhất.
+          ở Mục~\ref{sub:giaodien}; console cũ dùng bảng 16 màu chuẩn, hai màu riêng của bàn chơi được thay bằng đen
+          và xám.
     \item \textbf{Bộ đệm khung hình:} mọi ký tự của một khung được gom vào bộ đệm 64 KB rồi gửi ra console một lần,
           thay vì gọi Windows cho từng ký tự. Đây là cách sửa lỗi trễ phím ở PR \#10.
 \end{itemize}
@@ -252,7 +253,7 @@ Phần luật chơi có 105 phép kiểm tra tự động trong \texttt{tests/te
     \item Không đi xuyên tường; tạm dừng thì không di chuyển được; hết chỗ thì thua và chơi lại được.
 \end{itemize}
 Trên GitHub, mỗi pull request vào \texttt{develop} hoặc \texttt{main} được tự động: biên dịch với \texttt{-Werror} và
-chạy các kiểm thử trên Ubuntu, rồi biên dịch cả game trên Windows. Phần hiển thị, âm thanh và bàn phím được kiểm tra
+chạy các kiểm thử trên Ubuntu, đồng thời biên dịch cả game trên Windows. Phần hiển thị, âm thanh và bàn phím được kiểm tra
 bằng cách chơi thử theo danh sách trong \texttt{docs/TESTING.md} và báo cáo QA của Thanh Duy.
 
 \subsection{Thay đổi đang chờ duyệt}

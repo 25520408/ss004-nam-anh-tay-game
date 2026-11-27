@@ -23,10 +23,10 @@ bản họp trên Notion, thông báo từ courses.uit.edu.vn và Slack lớp.}
 08/11 -- 09/11 & Dựng công cụ & Đông Dương tạo kho GitHub (nhánh \texttt{main}, \texttt{develop}, mẫu PR, CI cơ bản) và trang Notion; nhóm dùng Slack của lớp để trao đổi \\ \hline
 09/11 -- 13/11 & Báo cáo tuần 1 & Mục 1--3 trên Overleaf, hợp đồng đủ 5 chữ ký, biểu quyết tên QuadStack (11/11), GDD khung, phác thảo 3 màn hình và bảng màu trên Figma; nộp link Overleaf 13/11 \\ \hline
 14/11 & Giảng viên giao việc tuần 2, 3 & removeLine, ô vuông, xoay, tăng tốc; đổi sang \texttt{class Blocks} dùng đa hình; viết tài liệu kỹ thuật \\ \hline
-18/11 -- 20/11 & Lập trình bản Classic & Gia Bảo làm PR \#4: 6 thành phần code, 99 kiểm thử, CI, tài liệu; Đông Dương chạy thử và gộp ngày 20/11, phát hành v0.1 \\ \hline
-20/11 -- 21/11 & Giao diện v0.2 & Đông Dương làm PR \#8, \#9, \#10: màu theo bảng màu Figma, cửa sổ cố định, khối nổi, logo, khối bóng, sửa trễ phím; phát hành v0.2 \\ \hline
+18/11 -- 21/11 & Lập trình bản Classic & Gia Bảo làm PR \#4 (6 thành phần code, 99 kiểm thử, tài liệu) và file CI (PR \#5); Đông Dương chạy thử, gộp PR \#4 tối 20/11, đưa file CI vào qua PR \#6 và phát hành v0.1 rạng sáng 21/11 \\ \hline
+21/11 & Giao diện v0.2 & Đông Dương làm PR \#8, \#9, \#10: màu theo bảng màu Figma, cửa sổ cố định, khối nổi, logo, khối bóng, sửa trễ phím; phát hành v0.2 \\ \hline
 21/11 -- 22/11 & Tính năng thêm và kiểm thử & Minh Thành làm âm thanh (PR \#13), Duy Bảo làm màn thua mới (PR \#14), Thanh Duy viết báo cáo QA v0.2 (PR \#12); Đông Dương ghép Mục 3.4 và Mục 5 vào báo cáo \\ \hline
-23/11 -- nay & Duyệt, hoàn thiện báo cáo & Review PR \#13, \#14; viết các mục tuần 3; chuẩn bị vấn đáp \\ \hline
+23/11 -- nay & Duyệt, hoàn thiện báo cáo & Góp ý PR \#13, \#14; viết các mục tuần 3; chuẩn bị vấn đáp \\ \hline
 \end{longtable}
 \renewcommand{\arraystretch}{1}
 
@@ -35,7 +35,8 @@ bản họp trên Notion, thông báo từ courses.uit.edu.vn và Slack lớp.}
 \begin{itemize}[leftmargin=*]
     \item \textbf{Giao việc:} mỗi việc là một thẻ trên bảng Công việc ở Notion, có người phụ trách, hạn, kết quả cần có
           và link sản phẩm. Trạng thái đi qua Cần làm, Đang làm, Chờ duyệt, Hoàn thành.
-    \item \textbf{Code:} không ai đẩy thẳng lên \texttt{main} hay \texttt{develop}. Mỗi việc một nhánh \texttt{feat/},
+    \item \textbf{Code:} quy tắc là không đẩy thẳng lên \texttt{main} hay \texttt{develop} (thực tế vẫn có ngoại lệ, xem
+          Mục~\ref{sec:danhgia}). Mỗi việc một nhánh \texttt{feat/},
           \texttt{fix/} hoặc \texttt{docs/}, mở pull request vào \texttt{develop}; Thanh Duy chạy thử, Đông Dương duyệt
           rồi gộp kiểu Squash Merge. Khi \texttt{develop} ổn định, nhóm trưởng gộp lên \texttt{main} và phát hành bản mới.
     \item \textbf{Kiểm tra tự động:} từ PR \#6, mỗi pull request được GitHub Actions biên dịch và chạy kiểm thử luật chơi;
@@ -82,7 +83,7 @@ các thành viên khác bắt đầu viết code muộn hơn (từ 21/11).}
 6 & Game trễ phím vì mỗi ký tự là một lần gọi Windows & Gom cả khung hình vào bộ đệm rồi in một lần (PR \#10) \\ \hline
 7 & Lỗi biên dịch trên MinGW 14.2 ở máy thành viên & Đông Dương sửa và liên kết tĩnh để \texttt{QuadStack.exe} chạy trên máy không cài g++ \\ \hline
 8 & Thiết kế Figma 1280×720 không vẽ được y hệt trong console & Bám bố cục, nhãn, hiệu ứng của Mục 3.8; v0.2 dùng màu 24-bit đúng mã hex \\ \hline
-9 & Có 14 commit đẩy thẳng lên \texttt{main} ngày 21/11 (thêm rồi xoá file âm thanh) & Kiểm tra thấy kết quả cuối không đổi file nào; làm lại trên nhánh \texttt{feat/am-thanh-hieu-ung}. Đề xuất bật bảo vệ nhánh \texttt{main} trên GitHub \\ \hline
+9 & Ngày 21/11 có 16 commit đẩy thẳng lên \texttt{main}: 14 commit thêm rồi xoá file âm thanh, 2 commit sửa README và xoá \texttt{highscore.txt} & Kiểm tra thấy 14 commit âm thanh cộng lại không đổi file nào; làm lại trên nhánh \texttt{feat/am-thanh-hieu-ung}. Đề xuất bật bảo vệ nhánh \texttt{main} trên GitHub \\ \hline
 10 & Không phải ai cũng có quyền sửa Overleaf & Viết phần của mình thành file \texttt{.tex} trong kho GitHub, nhóm trưởng ghép vào \\ \hline
 \end{longtable}
 \renewcommand{\arraystretch}{1}
@@ -98,7 +99,7 @@ các thành viên khác bắt đầu viết code muộn hơn (từ 21/11).}
 \endhead
 Làm việc nhóm, phân vai & Họp khởi động chốt 5 vai trò; hợp đồng nhóm có chữ ký; biểu quyết cần 4/5 người & Có vai trò rõ nên khi cần phân chia lại (Mục~\ref{sec:quatrinh}) ai cũng biết mình đang thay cho phần nào \\ \hline
 Quản lý công việc & Bảng Công việc trên Notion với hạn, kết quả cần có và link sản phẩm & Nhìn bảng là biết ai đang trễ việc gì, như ba việc trễ của tuần 1 \\ \hline
-Quy trình Git & Nhánh theo việc, pull request, review, Squash Merge, phát hành v0.1 và v0.2 kèm file chạy & Lịch sử trên \texttt{develop} gọn, mỗi commit là một pull request đã duyệt; PR là chỗ góp ý có bằng chứng \\ \hline
+Quy trình Git & Nhánh theo việc, pull request, review, Squash Merge, phát hành v0.1 và v0.2 kèm file chạy & Lịch sử trên \texttt{develop} gọn, gần như mỗi commit là một pull request; PR là chỗ góp ý có bằng chứng \\ \hline
 Kiểm thử và CI & 105 phép kiểm tra tự động, GitHub Actions chạy ở mỗi PR & Lỗi được bắt trước khi gộp; khi review PR \#13 nhóm phát hiện CI đã ngừng chạy kiểm thử nhờ đọc log CI \\ \hline
 Thiết kế trước khi làm & GDD, thiết kế Figma, tài liệu cấu trúc code trước khi lập trình & Code bám đúng Mục 3.5 và 3.8 nên báo cáo và game khớp nhau \\ \hline
 Tư duy phản biện & Đọc code giảng viên tìm 9 lỗi; góp ý GDD; review PR có chỉ ra dòng code và cách sửa & Góp ý dựa trên bằng chứng cụ thể nên dễ đồng ý, không thành tranh cãi \\ \hline
@@ -124,9 +125,9 @@ Quản lý thời gian & Hạn theo ngày trên Notion, mốc phát hành & Bài
 \endhead
 Biểu quyết cần ít nhất 4/5 người & Đạt & Tên QuadStack chốt bằng biểu quyết ngày 11/11 (Mục 1.4) \\ \hline
 Cập nhật trạng thái việc trước 20:00 mỗi ngày & Một phần & Nhiều thẻ được cập nhật dồn vào 20--21/11; một số việc đã xong nhưng trạng thái còn ``Đang làm'' \\ \hline
-Không đẩy thẳng lên \texttt{main}, \texttt{develop} & Một phần & 14 pull request đi đúng quy trình; riêng ngày 21/11 có 14 commit đẩy thẳng lên \texttt{main} \\ \hline
+Không đẩy thẳng lên \texttt{main}, \texttt{develop} & Một phần & Code chính vào \texttt{develop} qua 6 pull request (\#2, \#4, \#6, \#8, \#9, \#10); nhưng ngày 21/11 có 16 commit đẩy thẳng lên \texttt{main} và 1 commit đẩy thẳng lên \texttt{develop} (xoá \texttt{highscore.txt}) \\ \hline
 Ghi biên bản mỗi buổi họp & Chưa đạt & Notion mới có biên bản buổi 07/11 \\ \hline
-Mỗi PR có QA chạy thử, nhóm trưởng duyệt & Đạt & PR \#4 được chạy thử và duyệt trước khi gộp; PR \#12 bị yêu cầu sửa trước khi gộp \\ \hline
+Mỗi PR có QA chạy thử, nhóm trưởng duyệt & Một phần & PR \#4 có kết quả chạy thử và được duyệt trước khi gộp; PR \#12 bị yêu cầu sửa. Nhưng PR \#6 đến \#11 do nhóm trưởng tự mở và tự gộp sau 1--29 phút, không có QA hay review \\ \hline
 \end{longtable}
 \renewcommand{\arraystretch}{1}
 
@@ -138,7 +139,7 @@ Mỗi PR có QA chạy thử, nhóm trưởng duyệt & Đạt & PR \#4 được
 \rowcolor{headgray}\textbf{Thành viên} & \textbf{Đã hoàn thành (bằng chứng)} & \textbf{Cần cải thiện} \\ \hline
 \endhead
 Trịnh Nguyễn Đông Dương & Tạo GitHub, Notion; Mục 2; góp ý GDD; duyệt và gộp PR \#4; PR \#6, \#8, \#9, \#10; phát hành v0.1, v0.2; ghép báo cáo (9/9 PR được gộp) & Việc ``Định dạng báo cáo bản cuối'' còn Cần làm \\ \hline
-Nguyễn Minh Gia Bảo & Đọc code khởi tạo, README, Mục 3.4, Mục 5; PR \#4 (bản Classic, 99 kiểm thử, CI); review PR \#13, \#14 & Ba việc tuần 1 (hạn 10--12/11) trễ khoảng một tuần, xong cùng PR \#4 \\ \hline
+Nguyễn Minh Gia Bảo & Đọc code khởi tạo, README, Mục 3.4, Mục 5; PR \#4 (bản Classic, 99 kiểm thử); file CI (PR \#5, vào \texttt{develop} qua PR \#6); góp ý PR \#13, \#14 & Ba việc tuần 1 (hạn 10--12/11) trễ khoảng một tuần, xong cùng PR \#4 \\ \hline
 Bùi Duy Bảo & Mục 3.1--3.3; gom ý tưởng, tổ chức biểu quyết; GDD (sửa theo góp ý); PR \#14 màn thua mới & Tiêu đề commit chưa theo mẫu \texttt{loại: mô tả} \\ \hline
 Nguyễn Minh Thành & Mục 3.5--3.7; thiết kế 3 màn hình và bảng màu trên Figma; PR \#13 âm thanh & PR \#13 còn thiếu file âm thanh và vô tình bỏ bước chạy kiểm thử trong CI; có commit đẩy thẳng lên \texttt{main} \\ \hline
 Hoàng Thanh Duy & Mục 1, hợp đồng và chữ ký; mẫu báo lỗi; chạy thử code khởi tạo; báo cáo QA v0.2 (PR \#12) & Biên bản họp mới có 1 buổi; PR \#12 cần sửa theo góp ý \\ \hline
