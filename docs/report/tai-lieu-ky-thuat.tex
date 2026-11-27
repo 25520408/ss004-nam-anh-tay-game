@@ -97,7 +97,7 @@ Chương trình chia thành ba tầng (Hình~\ref{fig:kientruc}):
 \end{figure}
 
 \renewcommand{\arraystretch}{1.3}
-\begin{longtable}{|L{3.6cm}|L{8.6cm}|C{1.8cm}|}
+\begin{longtable}{|L{4.3cm}|L{7.9cm}|C{1.8cm}|}
 \hline
 \rowcolor{headgray}\textbf{File} & \textbf{Nhiệm vụ} & \textbf{Số dòng} \\ \hline
 \endhead
@@ -224,7 +224,7 @@ khỏi nhịp rơi nên phím phản hồi ngay, còn tốc độ rơi vẫn đ�
 \subsection{Các lỗi của code khởi tạo đã sửa}
 
 \renewcommand{\arraystretch}{1.3}
-\begin{longtable}{|C{0.7cm}|L{6.6cm}|L{6.6cm}|}
+\begin{longtable}{|C{1cm}|L{6.5cm}|L{6.4cm}|}
 \hline
 \rowcolor{headgray}\textbf{STT} & \textbf{Lỗi} & \textbf{Cách sửa} \\ \hline
 \endhead
@@ -242,7 +242,7 @@ khỏi nhịp rơi nên phím phản hồi ngay, còn tốc độ rơi vẫn đ�
 
 \subsection{Kiểm thử và tích hợp liên tục}
 
-Phần luật chơi có 105 phép kiểm tra tự động trong \texttt{tests/test\_game.cpp}, chạy bằng \texttt{build.bat test}:
+Tệp \texttt{tests/test\_game.cpp} chứa 105 phép kiểm tra luật chơi. Lệnh \texttt{build.bat test} chạy các kiểm tra sau:
 \begin{itemize}[leftmargin=*]
     \item Mỗi khối luôn có 4 ô ở mọi trạng thái xoay; xoay 4 lần trở về hình ban đầu; xoay rồi xoay ngược trả về như cũ.
     \item Khối O xoay không đổi; khối I nằm ngang xoay thành đứng.
@@ -252,16 +252,17 @@ Phần luật chơi có 105 phép kiểm tra tự động trong \texttt{tests/te
     \item Khối bóng nằm đúng chỗ khối sẽ chạm đáy (thêm ở v0.2).
     \item Không đi xuyên tường; tạm dừng thì không di chuyển được; hết chỗ thì thua và chơi lại được.
 \end{itemize}
-Trên GitHub, mỗi pull request vào \texttt{develop} hoặc \texttt{main} được tự động: biên dịch với \texttt{-Werror} và
-chạy các kiểm thử trên Ubuntu, đồng thời biên dịch cả game trên Windows. Phần hiển thị, âm thanh và bàn phím được kiểm tra
-bằng cách chơi thử theo danh sách trong \texttt{docs/TESTING.md} và báo cáo QA của Thanh Duy.
+Workflow ở bản v0.2 biên dịch với \texttt{-Werror} và chạy các kiểm thử trên Ubuntu, đồng thời biên dịch game trên Windows.
+Lần kiểm tra ngày 27/11 trên Windows dùng \texttt{build.bat test} và \texttt{build.bat}: bản v0.2 và hai bản PR bên dưới đều
+biên dịch thành công, mỗi bản đạt 105/105 phép kiểm tra luật chơi. Hình ảnh, âm thanh và bàn phím cần được xác nhận riêng khi chơi thử.
 
-\subsection{Thay đổi đang chờ duyệt}
+\subsection{Hai thay đổi được rà soát riêng}
 
 \begin{itemize}[leftmargin=*]
-    \item \textbf{PR \#14 -- màn thua mới (Duy Bảo):} biên dịch sạch, 105 kiểm thử vẫn qua, logic kỷ lục đúng cả khi
-          điểm bằng kỷ lục cũ. Góp ý: xoá hàm \texttt{drawGreyOut} và hằng \texttt{GREY\_STEP\_MS} không còn dùng.
-    \item \textbf{PR \#13 -- âm thanh (Minh Thành):} cần sửa trước khi gộp: bước CI không còn chạy kiểm thử, và mới có
-          1 trong 8 file âm thanh. Đề xuất chuyển lệnh phát âm thanh từ \texttt{Game} sang \texttt{main.cpp} để tầng
-          luật chơi vẫn độc lập như Hình~\ref{fig:kientruc}.
+    \item \textbf{PR \#14 -- màn thua mới (Duy Bảo), bản \texttt{445f42f}:} điều kiện cập nhật kỷ lục dùng phép so sánh
+          lớn hơn, nên điểm bằng kỷ lục cũ giữ nguyên bản ghi. Nhận xét đề xuất xoá \texttt{drawGreyOut} và
+          \texttt{GREY\_STEP\_MS}, hai phần còn lại của hiệu ứng cũ.
+    \item \textbf{PR \#13 -- âm thanh (Minh Thành), bản \texttt{fb915ef}:} đề xuất khôi phục lệnh chạy kiểm thử trong CI
+          và bổ sung 7 trong 8 tệp âm thanh mà chương trình yêu cầu. Nên để tầng giao diện xử lý âm thanh từ các sự kiện của
+          \texttt{Game}, giữ tầng luật chơi độc lập như Hình~\ref{fig:kientruc}.
 \end{itemize}
