@@ -1,0 +1,164 @@
+% Thiết kế kỹ thuật 5 module mở rộng của QuadStack – Nguyễn Minh Gia Bảo
+% Cách dùng: dán vào Bao_cao.tex ngay sau Mục 5 (Tài liệu kỹ thuật), trước \end{document}.
+% Nội dung là THIẾT KẾ cho giai đoạn sau bản nộp; chưa có module nào được cài đặt.
+% Chỉ dùng các gói và lệnh đã có trong preamble của báo cáo. Không dùng amsmath.
+
+\clearpage
+% =======================================================
+\section{THIẾT KẾ KỸ THUẬT CÁC MODULE MỞ RỘNG}
+\label{sec:module}
+
+\textit{Người thực hiện: Nguyễn Minh Gia Bảo (Lập trình gameplay), dựa trên GDD của Bùi Duy Bảo (Mục~\ref{sec:gdd}).
+Các module dưới đây là thiết kế cho giai đoạn sau bản nộp, chưa được cài đặt.}
+
+\subsection{Mục tiêu và nguyên tắc}
+
+GDD chọn hướng ``Tetris đúng chất + 5 module bật/tắt''. Phần này trả lời câu hỏi kỹ thuật: thêm các module vào code
+hiện tại như thế nào mà \textbf{không làm hỏng chế độ Classic} đã phát hành ở v0.1 và v0.2. Bốn nguyên tắc:
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Classic không đổi:} khi tắt hết module, game chạy đúng như v0.2 và 105 kiểm thử hiện có vẫn qua.
+    \item \textbf{Mỗi module là một lớp riêng}, bật hay tắt độc lập, giống cách 7 loại khối là 7 lớp con của \texttt{Block}.
+    \item \textbf{Luật nằm trong tầng luật chơi}, không vẽ, không gọi Windows API, để tiếp tục kiểm thử tự động được.
+    \item \textbf{Làm cái rẻ trước, kiểm chứng cái rủi ro sớm}, theo thứ tự prototype của GDD.
+\end{enumerate}
+
+\subsection{Kiến trúc: lớp Module và các điểm móc}
+
+Thêm một lớp trừu tượng \texttt{Module}. \texttt{Game} giữ danh sách module đang bật và gọi chúng ở một số thời điểm
+cố định trong luật chơi, gọi là \textbf{điểm móc} (hook). Module nào không cần điểm móc nào thì để trống hàm đó.
+Đây là cùng một ý tưởng đa hình đã dùng cho \texttt{Block}: \texttt{Game} không cần biết module cụ thể là gì.
+
+\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{|L{3.8cm}|L{5.6cm}|L{4.8cm}|}
+\hline
+\rowcolor{headgray}\textbf{Điểm móc} & \textbf{Gọi lúc nào} & \textbf{Module dùng} \\ \hline
+\endhead
+\texttt{onStart()} & Đầu ván và khi chơi lại & Tất cả (khởi tạo dữ liệu riêng) \\ \hline
+\texttt{onLock(x, y)} & Ngay sau khi khối được khoá vào bàn & Vật lý cát, Lưới động, Deckbuilder (bom) \\ \hline
+\texttt{onClear(rows, điểm)} & Sau khi tìm được hàng đầy, trước khi cộng điểm; có thể đổi số điểm & Deckbuilder, RPG \\ \hline
+\texttt{onTick()} & Mỗi nhịp rơi & Vật lý cát (hạt rơi), RPG (quái tiến) \\ \hline
+\texttt{onKey(phím)} & Khi người chơi bấm phím mà Classic không dùng & Hy sinh \& Đúc, Deckbuilder (chọn thẻ) \\ \hline
+\texttt{wrapColumn(cột)} & Khi kiểm tra va chạm và khoá khối & Lưới động \\ \hline
+\end{longtable}
+\renewcommand{\arraystretch}{1}
+
+Thay đổi trong code hiện tại là nhỏ: \texttt{Game} thêm một danh sách \texttt{std::vector<std::unique\_ptr<Module>>}
+và 6 chỗ gọi điểm móc; \texttt{Board::canPlace} và \texttt{Board::lock} nhận thêm cách đổi cột cho Lưới động.
+Danh sách rỗng chính là chế độ Classic. \texttt{Renderer} thêm một phần vẽ riêng cho từng module (thanh mana, thẻ bài,
+máu quái), chỉ vẽ khi module đó bật.
+
+\subsection{Thiết kế từng module}
+
+\subsubsection{Module 1: Vật lý cát / thạch}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Luật:} khi chạm đáy, khối không đứng yên mà tan thành 4 hạt cát. Mỗi nhịp, hạt rơi thẳng xuống nếu ô
+          dưới trống; nếu không thì trượt chéo trái hoặc phải. Chế độ thạch chỉ cho trượt khi chênh lệch từ 2 ô trở lên,
+          nên đống khối dẻo hơn. Hàng nào đầy thì xoá như Classic.
+    \item \textbf{Dữ liệu thêm:} mỗi ô của bàn chơi cần biết là khối cứng hay hạt cát; dùng thêm một mảng cờ cùng
+          kích thước $22 \times 12$.
+    \item \textbf{Giải thuật:} duyệt bàn từ dưới lên, mỗi hạt thử ba hướng: xuống, chéo trái, chéo phải. Hướng chéo
+          nào thử trước được chọn ngẫu nhiên bằng \texttt{std::mt19937} của \texttt{Game}, nên cùng hạt giống vẫn ra
+          cùng kết quả khi kiểm thử. Mỗi nhịp tối đa 200 ô, chi phí không đáng kể.
+    \item \textbf{Điểm móc:} \texttt{onLock} (chuyển khối thành hạt), \texttt{onTick} (cho hạt rơi).
+    \item \textbf{Rủi ro:} cao nhất trong 5 module. Đống cát có thể không bao giờ ``yên'', khiến khối mới không biết
+          khi nào xuất hiện; cần quy tắc ``chỉ sinh khối mới khi không còn hạt nào di chuyển''.
+    \item \textbf{Kiểm thử:} hạt rơi đúng một ô mỗi nhịp; hạt trượt khi ô dưới bị chặn; đống cát dừng sau hữu hạn nhịp.
+\end{itemize}
+
+\subsubsection{Module 2: Deckbuilder Roguelike}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Luật:} cứ xoá đủ 5 hàng, game tạm dừng và cho chọn 1 trong 3 thẻ ngẫu nhiên. Thẻ ví dụ: khối I tiếp
+          theo thành bom phá vùng $3 \times 3$; xoá thêm một hàng chéo; nhân đôi điểm của hàng có nhiều ô đỏ; lật ngược
+          bàn chơi. Mỗi ván một bộ thẻ khác nhau.
+    \item \textbf{Dữ liệu thêm:} bộ thẻ đã chọn và thẻ đang có hiệu lực. Mỗi thẻ lại là một lớp con nhỏ có cùng các
+          điểm móc, nên thêm thẻ mới không phải sửa \texttt{Game}.
+    \item \textbf{Điểm móc:} \texttt{onClear} (đếm hàng, đổi điểm), \texttt{onLock} (bom), \texttt{onKey} (chọn thẻ).
+    \item \textbf{Giao diện:} màn chọn thẻ giống hộp ``THUA RỒI!'': ba khung thẻ ngang hàng, chọn bằng \phim{←}\,\phim{→}
+          và \phim{Enter}.
+    \item \textbf{Rủi ro:} cân bằng điểm; thẻ nhân điểm có thể làm bảng kỷ lục mất ý nghĩa, nên kỷ lục Roguelike lưu
+          riêng với Classic.
+    \item \textbf{Kiểm thử:} bom xoá đúng 9 ô và không phá viền; thẻ nhân đôi chỉ áp dụng cho hàng thoả điều kiện.
+\end{itemize}
+
+\subsubsection{Module 3: Lưới động}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Luật:} bàn chơi hình trụ: đi quá mép trái thì hiện ở mép phải. Biến thể: sau mỗi 3 khối, toàn bộ
+          đống khối dịch ngang một cột.
+    \item \textbf{Giải thuật:} cột thật của một ô là $1 + ((c - 1) \bmod 10)$ với $c$ là cột tính toán, nên khối nằm
+          vắt qua mép vẫn kiểm tra va chạm đúng. Dịch ngang một hàng là xoay vòng 10 ô của hàng đó.
+    \item \textbf{Điểm móc:} \texttt{wrapColumn} (va chạm, khoá khối), \texttt{onLock} (đếm khối để dịch hàng).
+    \item \textbf{Rủi ro:} thấp. Người chơi có thể khó nhìn khối vắt qua mép; \texttt{Renderer} vẽ thêm mờ phần khối
+          ở mép bên kia để dễ hiểu.
+    \item \textbf{Kiểm thử:} khối I nằm ngang dịch qua mép trái xuất hiện đủ 4 ô ở mép phải; xoá hàng vẫn đúng sau khi
+          dịch.
+\end{itemize}
+
+\subsubsection{Module 4: Hy sinh và Đúc khối}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Luật:} có thanh năng lượng (mana) 0--100. Bấm phím nghiền khối đang rơi: khối biến mất, cộng 25 mana,
+          khối tiếp theo xuất hiện. Khi đủ 50 mana, mở bảng 7 khối và chọn đúng khối cần làm khối tiếp theo.
+    \item \textbf{Dữ liệu thêm:} số mana và khối được đúc (nếu có). Hàm \texttt{randomBlock()} hiện có chỉ cần kiểm tra
+          ``có khối đúc sẵn không'' trước khi chọn ngẫu nhiên.
+    \item \textbf{Điểm móc:} \texttt{onKey} (nghiền, đúc). Phím \phim{C} đang dành cho chức năng Giữ khối, nên đề xuất
+          dùng \phim{E} (nghiền) và \phim{F} (đúc).
+    \item \textbf{Rủi ro:} quá dễ nếu mana rẻ. Giá trị 25 và 50 phải được Thanh Duy và Duy Bảo chơi thử để chỉnh.
+    \item \textbf{Kiểm thử:} nghiền khi mana đã 100 thì không vượt 100; đúc khi thiếu mana thì không có tác dụng.
+\end{itemize}
+
+\subsubsection{Module 5: Tetris-RPG / Thủ thành}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Luật:} mỗi màu khối là một tài nguyên: đỏ (Z) là tấn công, xanh (J) là giáp, vàng (O) là vàng. Một
+          con quái có máu đứng phía trên bàn chơi. Xoá hàng thì đếm ô theo màu trong các hàng vừa xoá: ô đỏ trừ máu
+          quái, ô xanh cộng giáp, ô vàng cộng tiền. Sau mỗi 8 khối, quái tấn công: trừ giáp trước, hết giáp thì đẩy
+          một hàng rác lên từ đáy.
+    \item \textbf{Dữ liệu thêm:} máu quái, giáp, tiền, đếm khối tới lượt quái đánh.
+    \item \textbf{Điểm móc:} \texttt{onClear} (đếm màu từ bàn chơi trước khi xoá, chính là dữ liệu
+          \texttt{takeClearFlash} đang có), \texttt{onLock} (đếm lượt quái).
+    \item \textbf{Rủi ro:} hàng rác làm game khó hơn Classic nhiều; cần bắt đầu với quái yếu.
+    \item \textbf{Kiểm thử:} xoá một hàng có 3 ô đỏ trừ đúng 3 lần sát thương; quái đánh khi không còn giáp thì bàn chơi
+          cao thêm đúng một hàng.
+\end{itemize}
+
+\subsection{Tổng hợp, thứ tự làm và ghép chế độ chơi}
+
+\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{|L{3.2cm}|C{2.2cm}|C{2.2cm}|L{6.4cm}|}
+\hline
+\rowcolor{headgray}\textbf{Module} & \textbf{Độ phức tạp (GDD)} & \textbf{Ước lượng} & \textbf{Phần code phải đụng} \\ \hline
+\endhead
+Lưới động & Thấp -- TB & 1 ngày & \texttt{Board} (đổi cột), \texttt{Renderer} (vẽ mép) \\ \hline
+Deckbuilder & Trung bình & 3 ngày & Lớp thẻ mới, màn chọn thẻ, kỷ lục riêng \\ \hline
+Hy sinh \& Đúc & Trung bình & 2 ngày & \texttt{Game::randomBlock}, thanh mana, bảng chọn khối \\ \hline
+Tetris-RPG & Trung bình & 3 ngày & Đếm màu khi xoá hàng, quái, hàng rác \\ \hline
+Vật lý cát & Cao & 4--5 ngày & Cờ hạt cát trong \texttt{Board}, nhịp mô phỏng, điều kiện sinh khối \\ \hline
+\end{longtable}
+\renewcommand{\arraystretch}{1}
+
+\textit{Ước lượng tính cho một người đã quen code hiện tại, gồm cả viết kiểm thử; chỉ để sắp thứ tự, chưa phải cam kết.}
+
+\paragraph{Thứ tự đề xuất (theo GDD).}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Nền móng:} thêm lớp \texttt{Module} và 6 điểm móc, chạy lại 105 kiểm thử để chắc Classic không đổi.
+    \item \textbf{Prototype 1 -- Classic + Deckbuilder + Lưới trụ:} chi phí thấp, thấy hiệu quả nhanh.
+    \item \textbf{Prototype 2 -- Vật lý cát:} rủi ro kỹ thuật cao nhất nên kiểm chứng sớm, tách riêng để không chặn phần khác.
+    \item \textbf{Hy sinh \& Đúc, Tetris-RPG:} làm sau, khi đã có số liệu chơi thử để cân bằng.
+\end{enumerate}
+
+\paragraph{Ghép thành chế độ chơi.} Menu thêm mục ``Chế độ'': \textbf{Classic} (không module),
+\textbf{Roguelike} (Deckbuilder + Hy sinh \& Đúc + RPG), \textbf{Sandbox} (Vật lý cát + Lưới trụ). Mỗi chế độ chỉ là
+một danh sách module được bật, nên thêm chế độ mới không phải sửa luật chơi.
+
+\begin{meo}{Rủi ro chung và cách giảm}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Quá tải luật chơi} khi bật nhiều module (GDD đã cảnh báo): mỗi module phải vui khi đứng một mình
+          trước khi ghép; QA chơi thử từng module riêng.
+    \item \textbf{Giới hạn console:} màn hình 80×25 ký tự không đủ chỗ cho mọi thông tin. Thẻ bài, thanh mana và máu
+          quái dùng chung khung bên trái (đang là bảng phím) và chỉ hiện khi module bật.
+    \item \textbf{Hỏng Classic:} giữ nguyên bộ 105 kiểm thử và thêm kiểm thử riêng cho từng module; CI chạy cả hai.
+\end{itemize}
+\end{meo}
