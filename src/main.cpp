@@ -5,6 +5,7 @@
 #include "Console.h"
 #include "Game.h"
 #include "Renderer.h"
+#include "SoundManager.h"
 
 namespace {
 
@@ -64,6 +65,7 @@ bool gameOver(const Game& game, int& best) {
 // Choi den khi nguoi choi ve menu.
 void play(Game& game, int& best) {
     game.reset();
+    SoundManager::playMusic();   // AM THANH: vao van choi thi bat nhac nen
     console::clear();
     long long lastFall = nowMs();
     long long bannerUntil = 0;
@@ -72,10 +74,13 @@ void play(Game& game, int& best) {
 
     while (true) {
         Key key = console::readKey();
-        if (key == KEY_QUIT) return;
+        if (key == KEY_QUIT) {
+            SoundManager::stopMusic();   // AM THANH: ve menu thi tat nhac nen
+            return;
+        }
 
         switch (key) {
-            case KEY_RESTART:   game.reset(); lastLevel = 1; bannerUntil = 0; lastFall = nowMs(); break;
+            case KEY_RESTART:   game.reset(); SoundManager::playMusic(); lastLevel = 1; bannerUntil = 0; lastFall = nowMs(); break;
             case KEY_PAUSE:     game.togglePause(); break;
             case KEY_LEFT:      game.moveLeft(); break;
             case KEY_RIGHT:     game.moveRight(); break;
@@ -114,6 +119,7 @@ void play(Game& game, int& best) {
             renderer::drawGame(game, best, false);
             if (!gameOver(game, best)) return;
             game.reset();
+            SoundManager::playMusic();   // AM THANH: choi lai thi bat lai nhac nen
             console::clear();
             lastLevel = 1;
             bannerUntil = 0;
@@ -156,6 +162,7 @@ int main() {
         renderer::drawMenu(selected);
     }
 
+    SoundManager::shutdown();   // AM THANH: dong cac file am thanh truoc khi thoat
     console::restore();
     return 0;
 }
