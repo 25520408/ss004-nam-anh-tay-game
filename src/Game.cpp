@@ -24,7 +24,6 @@ void Game::reset() {
     flashRows.clear();
     next.reset(randomBlock());
     spawn();
-    SoundManager::playMusic();      // AM THANH: bat nhac nen khi bat dau / choi lai
 }
 
 Block* Game::randomBlock() {
