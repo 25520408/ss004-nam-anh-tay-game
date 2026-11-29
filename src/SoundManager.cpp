@@ -10,6 +10,19 @@ static void mci(const std::string& cmd) {
     mciSendStringA(cmd.c_str(), nullptr, 0, nullptr);
 }
 
+// Duong dan tuyet doi: <thu muc chua .exe>\assets\audio\<file>
+static std::string audioPath(const std::string& file) {
+    char buf[MAX_PATH];
+    DWORD n = GetModuleFileNameA(nullptr, buf, MAX_PATH);
+    std::string dir;
+    if (n > 0 && n < MAX_PATH) {
+        dir.assign(buf, n);
+        size_t pos = dir.find_last_of("\\/");
+        dir = (pos == std::string::npos) ? "" : dir.substr(0, pos + 1);
+    }
+    return dir + "assets\\audio\\" + file;
+}
+
 void SoundManager::init() {
     struct Sfx { const char* alias; const char* file; };
     const Sfx sfx[] = {
