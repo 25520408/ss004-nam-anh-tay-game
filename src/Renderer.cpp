@@ -490,7 +490,7 @@ void drawGameOverRecord(bool newRecord, int best, bool blinkOn) {
         console::setColor(OV_BG, c);
         console::gotoXY(bx, y);     printf("╭"); repeat("─", w - 2); printf("╮");
         console::gotoXY(bx, y + 1); printf("│");
-        centered(bx + 1, y + 1, "★ KỶ LỤC MỚI! ★", w - 2, OV_BG, c);
+        centered(bx + 1, y + 1, "♦ KỶ LỤC MỚI! ♦", w - 2, OV_BG, c);
         console::setColor(OV_BG, c);
         printf("│");
         console::gotoXY(bx, y + 2); printf("╰"); repeat("─", w - 2); printf("╯");
