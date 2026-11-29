@@ -11,10 +11,19 @@ static void mci(const std::string& cmd) {
 }
 
 void SoundManager::init() {
-    const char* names[] = {"move", "rotate", "drop", "clear", "tetris", "levelup", "gameover"};
-    for (const char* n : names)
-        mci(std::string("open \"assets/audio/") + n + ".wav\" type waveaudio alias " + n);
-    mci("open \"assets/audio/music.mp3\" type mpegvideo alias music");
+    struct Sfx { const char* alias; const char* file; };
+    const Sfx sfx[] = {
+        {"move", "sfx_move.wav"},
+        {"rotate", "sfx_rotate.wav"},
+        {"drop", "sfx_drop.wav"},
+        {"clear", "sfx_line_clear.wav"},
+        {"tetris", "sfx_tetris.wav"},
+        {"levelup", "sfx_level_up.wav"},
+        {"gameover", "sfx_game_over.wav"},
+    };
+    for (const Sfx& s : sfx)
+        mci("open \"" + audioPath(s.file) + "\" type waveaudio alias " + s.alias);
+    mci("open \"" + audioPath("music_main.mp3") + "\" type mpegvideo alias music");
 }
 
 void SoundManager::play(const std::string& name) {
