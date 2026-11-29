@@ -25,8 +25,8 @@ jobs:
 
       - name: Build and run rule tests
         run: |
-              g++ -std=c++17 -Wall -Wextra -Werror -Isrc -o tests.bin tests/test_game.cpp src/Block.cpp src/Board.cpp src/Game.cpp src/SoundManager.cpp./tests.bin
-
+          g++ -std=c++17 -Wall -Wextra -Werror -Isrc -o tests.bin tests/test_game.cpp src/Block.cpp src/Board.cpp src/Game.cpp src/SoundManager.cpp
+          ./tests.bin
   build-windows:
     runs-on: windows-latest
     steps:
