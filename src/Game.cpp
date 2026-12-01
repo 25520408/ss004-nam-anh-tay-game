@@ -94,11 +94,9 @@ void Game::lockAndClear() {
     if (!flashRows.empty()) flashBoard = board;
     int removed = board.removeLines();
     if (removed > 0) {
-        int oldLevel = level;
         score += LINE_SCORE[std::min(removed, 4)] * level;
         lines += removed;
         level = lines / LINES_PER_LEVEL + 1;
-        if (level > oldLevel)
     }
     spawn();
 }
