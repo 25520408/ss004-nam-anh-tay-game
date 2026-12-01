@@ -82,11 +82,15 @@ void play(Game& game, int& best) {
         switch (key) {
             case KEY_RESTART:   game.reset(); SoundManager::playMusic(); lastLevel = 1; bannerUntil = 0; lastFall = nowMs(); break;
             case KEY_PAUSE:     game.togglePause(); break;
-            case KEY_LEFT:      game.moveLeft(); break;
-            case KEY_RIGHT:     game.moveRight(); break;
-            case KEY_ROTATE:    game.rotate(); break;
+            case KEY_LEFT:      if (game.moveLeft())  SoundManager::play("move");   break;
+            case KEY_RIGHT:     if (game.moveRight()) SoundManager::play("move");   break;
+            case KEY_ROTATE:    if (game.rotate())    SoundManager::play("rotate"); break;
             case KEY_SOFT_DROP: game.softDrop(); lastFall = nowMs(); break;
-            case KEY_HARD_DROP: game.hardDrop(); lastFall = nowMs(); break;
+            case KEY_HARD_DROP:
+                if (!game.isOver() && !game.isPaused()) SoundManager::play("drop");
+                game.hardDrop();
+                lastFall = nowMs();
+                break;
             default: break;
         }
         if (key != KEY_NONE) redraw = true;
@@ -100,6 +104,7 @@ void play(Game& game, int& best) {
         Board before;
         std::vector<int> rows;
         if (game.takeClearFlash(before, rows)) {
+            SoundManager::play(rows.size() == 4 ? "tetris" : "clear");   // AM THANH: xoa 4 hang = tetris
             renderer::drawClearFlash(before, rows);
             console::sleepMs(FLASH_MS);
             lastFall = nowMs();
@@ -107,6 +112,7 @@ void play(Game& game, int& best) {
         }
         if (game.getLevel() > lastLevel) {
             lastLevel = game.getLevel();
+            SoundManager::play("levelup");   // AM THANH: len cap
             bannerUntil = nowMs() + BANNER_MS;
             redraw = true;
         }
@@ -116,6 +122,8 @@ void play(Game& game, int& best) {
         }
 
         if (game.isOver()) {
+            SoundManager::stopMusic();       // AM THANH: thua thi tat nhac nen
+            SoundManager::play("gameover");  // va phat tieng thua
             renderer::drawGame(game, best, false);
             if (!gameOver(game, best)) return;
             game.reset();
@@ -140,6 +148,7 @@ void play(Game& game, int& best) {
 
 int main() {
     console::init();
+    SoundManager::init();   // AM THANH: mo cac file am thanh mot lan duy nhat
     Game game((unsigned)std::time(nullptr));
     int best = loadBest();
     int selected = 0;
