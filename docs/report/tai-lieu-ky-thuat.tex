@@ -158,6 +158,8 @@ va chạm, xóa hàng, tính điểm, ngưỡng tốc độ, vị trí khối b�
 Bản phát hành v0.2 (\texttt{49eb21e}) & Thành công & 105/105 đạt \\ \hline
 PR \#13: âm thanh (\texttt{fb915ef}) & Thành công & 105/105 đạt \\ \hline
 PR \#14: màn thua mới (\texttt{445f42f}) & Thành công & 105/105 đạt \\ \hline
+\texttt{develop} sau khi gộp PR \#14 (\texttt{06b33f7}), ngày 01/12 & Thành công & 105/105 đạt \\ \hline
+\texttt{develop} gộp thử PR \#13 bản sửa (\texttt{2c8bcff}), ngày 01/12 & Thành công & 105/105 đạt \\ \hline
 \end{tabular}
 \end{center}
 
@@ -169,9 +171,12 @@ Giao diện, hiệu ứng, âm thanh và thao tác bàn phím cần ca chơi th�
 
 \begin{itemize}[leftmargin=*]
   \item \textbf{PR \#13, âm thanh.} Ở bản \texttt{fb915ef}, job CI thiếu lệnh chạy kiểm thử và chỉ có một trong
-        tám tệp âm thanh mà mã nguồn yêu cầu. Cần khôi phục lệnh CI, bổ sung tệp và kiểm tra phát âm thanh
-        khi chơi thử.
+        tám tệp âm thanh mà mã nguồn yêu cầu. Bản sửa \texttt{2c8bcff} (01/12) đã khôi phục lệnh chạy kiểm thử,
+        bổ sung đủ 7 hiệu ứng và nhạc nền theo quy ước tên trong \texttt{docs/ART.md}, chuyển mọi lệnh âm thanh
+        từ \texttt{Game} sang \texttt{main.cpp}, tắt nhạc khi về menu, thêm phím \phim{M} tắt tiếng và tìm tệp
+        âm thanh theo thư mục chứa \texttt{QuadStack.exe}. PR đang chờ gộp; cần nghe thử trên máy có loa.
   \item \textbf{PR \#14, màn thua.} Bản \texttt{445f42f} đổi cách trình bày màn thua và hiển thị kỷ lục.
-        Điều kiện chỉ cập nhật khi điểm mới cao hơn đã có trong v0.2. Đã ghi nhận các phần của hiệu ứng cũ
-        còn sót lại và cần kiểm tra trực tiếp lớp phủ, hiệu ứng nhấp nháy và điều hướng.
+        Điều kiện chỉ cập nhật khi điểm mới cao hơn đã có trong v0.2. Nhóm trưởng chơi thử trên Windows, đổi ký
+        hiệu sao thành hình thoi vì font Consolas không có ký tự sao, rồi gộp vào \texttt{develop} ngày 30/11.
+        Hàm \texttt{drawGreyOut} và hằng \texttt{GREY\_STEP\_MS} của hiệu ứng cũ vẫn còn trong mã, cần dọn.
 \end{itemize}
