@@ -82,6 +82,7 @@ void play(Game& game, int& best) {
         switch (key) {
             case KEY_RESTART:   game.reset(); SoundManager::playMusic(); lastLevel = 1; bannerUntil = 0; lastFall = nowMs(); break;
             case KEY_PAUSE:     game.togglePause(); break;
+            case KEY_MUTE:      SoundManager::toggleMute(); break;   // AM THANH: phim M
             case KEY_LEFT:      if (game.moveLeft())  SoundManager::play("move");   break;
             case KEY_RIGHT:     if (game.moveRight()) SoundManager::play("move");   break;
             case KEY_ROTATE:    if (game.rotate())    SoundManager::play("rotate"); break;
@@ -159,6 +160,7 @@ int main() {
         Key key = waitKey();
         if (key == KEY_ROTATE)    selected = (selected + renderer::MENU_ITEMS - 1) % renderer::MENU_ITEMS;
         if (key == KEY_SOFT_DROP) selected = (selected + 1) % renderer::MENU_ITEMS;
+        if (key == KEY_MUTE)      SoundManager::toggleMute();   // AM THANH: phim M o menu
         if (key == KEY_QUIT || (key == KEY_ENTER && selected == 3)) break;
 
         if (key == KEY_ENTER) {
