@@ -1,5 +1,4 @@
 #include "Game.h"
-#include "SoundManager.h"
 #include <algorithm>
 
 namespace {
@@ -10,7 +9,6 @@ namespace {
 }
 
 Game::Game(unsigned seed) : rng(seed) {
-    SoundManager::init();           // AM THANH: mo file mot lan khi tao game
     reset();
 }
 
@@ -38,8 +36,6 @@ void Game::spawn() {
     y = 1;
     if (!board.canPlace(*current, x, y)) {
         over = true;
-        SoundManager::stopMusic();          // AM THANH: thua thi tat nhac nen
-        SoundManager::play("gameover");     // AM THANH: phat tieng thua
     }
 }
 
@@ -50,14 +46,12 @@ bool Game::canMove(int dx, int dy) const {
 bool Game::moveLeft() {
     if (over || paused || !canMove(-1, 0)) return false;
     x--;
-    SoundManager::play("move");             // AM THANH
     return true;
 }
 
 bool Game::moveRight() {
     if (over || paused || !canMove(1, 0)) return false;
     x++;
-    SoundManager::play("move");             // AM THANH
     return true;
 }
 
@@ -69,7 +63,6 @@ bool Game::rotate() {
     for (int dx : kicks)
         if (canMove(dx, 0)) {
             x += dx;
-            SoundManager::play("rotate");   // AM THANH
             return true;
         }
     current->rotateBack();
@@ -97,7 +90,6 @@ void Game::tick() {
 
 void Game::lockAndClear() {
     board.lock(*current, x, y);
-    SoundManager::play("drop");             // AM THANH: khoi cham day
     flashRows = board.fullRows();
     if (!flashRows.empty()) flashBoard = board;
     int removed = board.removeLines();
@@ -106,9 +98,7 @@ void Game::lockAndClear() {
         score += LINE_SCORE[std::min(removed, 4)] * level;
         lines += removed;
         level = lines / LINES_PER_LEVEL + 1;
-        SoundManager::play(removed >= 4 ? "tetris" : "clear");  // AM THANH: 4 hang la tetris
         if (level > oldLevel)
-            SoundManager::play("levelup");                      // AM THANH: len cap
     }
     spawn();
 }
