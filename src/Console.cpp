@@ -176,6 +176,7 @@ Key readKey() {
         case 'p': case 'P': case 27: return KEY_PAUSE;   // 27 = Esc
         case 'r': case 'R': return KEY_RESTART;
         case 'q': case 'Q': return KEY_QUIT;
+        case 'm': case 'M': return KEY_MUTE;
         case '\r':          return KEY_ENTER;
         default:            return KEY_OTHER;
     }
