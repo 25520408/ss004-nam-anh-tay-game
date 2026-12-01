@@ -13,5 +13,10 @@ namespace renderer {
     void drawGame(const Game& game, int best, bool levelBanner);
     void drawClearFlash(const Board& before, const std::vector<int>& rows);
     void drawGreyOut(const Game& game, int fromRow);    // cac hang tu fromRow tro xuong to xam
-    void drawGameOver(const Game& game, bool newRecord, int selected);
+    void drawGameOverFade(const Game& game);
+    void drawGameOverOpen();
+    void drawGameOverRecord(bool newRecord, int best, bool blinkOn);
+    void drawGameOverButtons(int selected);
+    void drawGameOver(const Game& game, bool newRecord, int selected,
+                   int best = 0, bool blinkOn = true);
 }
