@@ -405,8 +405,9 @@ void drawHelp() {
     text(4, 10, "P    hoặc  Esc      tạm dừng / chơi tiếp", W);
     text(4, 11, "R                   chơi lại", W);
     text(4, 12, "Q                   về menu", W);
-    text(4, 14, "Xoá 1 / 2 / 3 / 4 hàng cùng lúc: 100 / 300 / 500 / 800 điểm × cấp độ.", W);
-    text(4, 15, "Cứ 10 hàng lên 1 cấp. Mỗi cấp khối rơi nhanh thêm 0,1 giây.", W);
+    text(4, 13, "M                   tắt / bật âm thanh", W);
+    text(4, 15, "Xoá 1 / 2 / 3 / 4 hàng cùng lúc: 100 / 300 / 500 / 800 điểm × cấp độ.", W);
+    text(4, 16, "Cứ 10 hàng lên 1 cấp. Mỗi cấp khối rơi nhanh thêm 0,1 giây.", W);
     waitHint(19);
 }
 

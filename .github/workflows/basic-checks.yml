@@ -40,4 +40,4 @@ jobs:
 
       - name: Build the game
         shell: msys2 {0}
-        run: g++ -std=c++17 -O2 -Wall -Wextra -Werror -o QuadStack.exe src/*.cpp
+        run: g++ -std=c++17 -O2 -Wall -Wextra -Werror -o QuadStack.exe src/*.cpp -lwinmm

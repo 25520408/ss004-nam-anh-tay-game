@@ -8,7 +8,9 @@ namespace {
     const int MIN_DELAY = 100;      // tu cap 10 tro di
 }
 
-Game::Game(unsigned seed) : rng(seed) { reset(); }
+Game::Game(unsigned seed) : rng(seed) {
+    reset();
+}
 
 void Game::reset() {
     board.init();
@@ -32,7 +34,9 @@ void Game::spawn() {
     next.reset(randomBlock());
     x = (Board::W - Block::SIZE) / 2;
     y = 1;
-    if (!board.canPlace(*current, x, y)) over = true;
+    if (!board.canPlace(*current, x, y)) {
+        over = true;
+    }
 }
 
 bool Game::canMove(int dx, int dy) const {
@@ -57,7 +61,10 @@ bool Game::rotate() {
     // Neu sat tuong hoac vuong khoi khac thi thu dich sang trai/phai mot chut.
     const int kicks[] = { 0, -1, 1, -2, 2 };
     for (int dx : kicks)
-        if (canMove(dx, 0)) { x += dx; return true; }
+        if (canMove(dx, 0)) {
+            x += dx;
+            return true;
+        }
     current->rotateBack();
     return false;
 }

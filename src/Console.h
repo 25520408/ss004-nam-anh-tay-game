@@ -3,7 +3,7 @@
 // Cac ham lam viec voi cua so console cua Windows (vi tri con tro, mau, ban phim).
 enum Key {
     KEY_NONE, KEY_LEFT, KEY_RIGHT, KEY_ROTATE, KEY_SOFT_DROP, KEY_HARD_DROP,
-    KEY_PAUSE, KEY_RESTART, KEY_QUIT, KEY_ENTER, KEY_OTHER
+    KEY_PAUSE, KEY_RESTART, KEY_QUIT, KEY_ENTER, KEY_OTHER, KEY_MUTE
 };
 
 // 16 mau cua console Windows, dung cho ca mau chu va mau nen.
