@@ -164,8 +164,9 @@ void drawKeysPanel() {
         "P    Esc   tạm dừng",
         "R          chơi lại",
         "Q          về menu",
+        "M          tắt tiếng",
     };
-    for (int k = 0; k < 7; k++) text(LEFT_X + 2, 3 + k, keys[k], LEFT_W - 4);
+    for (int k = 0; k < 8; k++) text(LEFT_X + 2, 3 + k, keys[k], LEFT_W - 4);
 }
 
 void drawNext(const Game& game) {
@@ -390,7 +391,7 @@ void drawMenu(int selected) {
     // Dong cuoi: ten nhom (trai), goi y phim (giua), phien ban (phai).
     text(2, 24, "Nhóm Năm Anh Tày · SS004.R11", 30, BLACK, GRAY);
     text(32, 24, "↑ ↓ chọn · Enter xác nhận", 38, BLACK, LIGHT_GRAY);
-    text(73, 24, "v0.2", 5, BLACK, GRAY);
+    text(73, 24, "v0.3", 5, BLACK, GRAY);
 }
 
 void drawHelp() {
@@ -430,7 +431,7 @@ void drawGame(const Game& game, int best, bool levelBanner) {
     drawStat(12, "CẤP ĐỘ",  game.getLevel());
     drawStat(15, "SỐ HÀNG", game.getLines());
     drawStat(18, "KỶ LỤC",  best > game.getScore() ? best : game.getScore());
-    text(RIGHT_X + 2, 22, "QUADSTACK v0.2", RIGHT_W - 2, BLACK, GRAY);
+    text(RIGHT_X + 2, 22, "QUADSTACK v0.3", RIGHT_W - 2, BLACK, GRAY);
 
     if (game.isPaused()) {
         boardBox(9, "TẠM DỪNG", "P hoặc Esc: chơi tiếp", WHITE, BLACK);
