@@ -1,0 +1,142 @@
+% Phần thiết kế mở rộng của QuadStack. Chèn sau tài liệu kỹ thuật trong Bao_cao.tex.
+
+\clearpage
+\section{THIẾT KẾ KỸ THUẬT CÁC MODULE MỞ RỘNG}
+\label{sec:module}
+
+\textit{Người thực hiện: Nguyễn Minh Gia Bảo. Tài liệu dựa trên GDD của Bùi Duy Bảo
+(Mục~\ref{sec:gdd}) và mã nguồn QuadStack v0.2.}
+
+\subsection{Phạm vi và mục tiêu}
+
+Năm module dưới đây là thiết kế cho giai đoạn sau bản nộp. Mục tiêu là thử các cơ chế mới trên cùng nền luật chơi,
+đồng thời giữ hành vi của Classic khi tắt toàn bộ module. Bản v0.2 cung cấp các mốc tích hợp sẵn:
+kiểm tra vị trí đặt khối, khóa khối, xóa hàng, tính điểm và sinh khối kế tiếp.
+Bộ 105 phép kiểm tra luật chơi hiện có dùng để phát hiện hồi quy sau mỗi lần tích hợp.
+
+\subsection{Kiến trúc và thứ tự xử lý}
+
+\texttt{Game} gọi các module đang bật và điều phối thay đổi của một lượt. \texttt{Board} áp dụng cùng quy tắc
+ánh xạ tọa độ cho cả kiểm tra va chạm và ghi ô. \texttt{Renderer} đọc trạng thái để vẽ thẻ, năng lượng hoặc
+thông tin quái. Khi màn chọn đang mở, phím điều hướng được chuyển vào màn chọn trước, tránh di chuyển khối
+trong lúc người chơi chọn thẻ hoặc loại khối.
+
+\begin{longtable}{|L{3.1cm}|L{7.1cm}|L{4.0cm}|}
+\hline
+\rowcolor{headgray}\textbf{Điểm tích hợp đề xuất} & \textbf{Thời điểm và dữ liệu} & \textbf{Áp dụng cho} \\ \hline
+\endhead
+\texttt{onStart} & Đầu ván và khi chơi lại. Khởi tạo lại trạng thái riêng của module. & Cả năm module \\ \hline
+\texttt{onLock} & Nhận các ô vừa khóa. Xử lý hiệu ứng làm đổi bàn trước khi tìm hàng đầy hoặc ghi lịch cho hiệu ứng cuối lượt. &
+Cát/thạch, bom, dịch lưới, đếm lượt quái \\ \hline
+\texttt{onClear} & Nhận danh sách và nội dung hàng đầy trước khi xóa. Dùng dữ liệu này để tính điều chỉnh điểm và tài nguyên. &
+Deckbuilder, Tetris-RPG \\ \hline
+\texttt{onTick} & Tiếp tục mô phỏng bàn chơi ngay cả khi đang chờ sinh khối mới. & Cát/thạch \\ \hline
+\texttt{onKey} & Xử lý phím riêng và thao tác trong màn chọn. & Deckbuilder, Hy sinh và Đúc khối \\ \hline
+\texttt{wrapColumn} & Ánh xạ cột nhất quán khi dò va chạm, khóa khối, tính bóng, vẽ và mô phỏng hạt qua mép. & Lưới động, cát/thạch \\ \hline
+\end{longtable}
+
+\paragraph{Trình tự sau khi khóa khối.}
+Khóa khối và xử lý thay đổi trên bàn, chờ vật liệu ổn định nếu có mô phỏng, rồi xác định hàng đầy.
+Lấy dữ liệu các hàng đó trước khi xóa, sau đó cập nhật điểm và tài nguyên.
+Nếu việc xóa hàng làm bàn cát mất ổn định, lặp bước lắng và xóa cho đến khi bàn ổn định và hết hàng đầy.
+Hiệu ứng cuối lượt như đòn đánh của quái được xử lý sau bước xóa hàng, kể cả ở lượt xóa 0 hàng.
+Hoàn tất màn chọn nếu có, sau đó mới sinh khối tiếp theo. Thứ tự này giúp mỗi module nhận cùng dữ liệu
+của lượt và tránh tính điểm hoặc kích hoạt hiệu ứng hai lần.
+
+\subsection{Thiết kế từng module}
+
+\noindent\begin{minipage}{\linewidth}
+\subsubsection{Vật lý cát hoặc thạch}
+
+\paragraph{Luật và dữ liệu.}
+Khi khóa, bốn ô của khối chuyển thành hạt. Hạt ưu tiên rơi xuống và thử chéo khi ô dưới bị chặn.
+Biến thể thạch chỉ cho trượt khi chênh lệch chiều cao đạt hai ô. Bàn chơi cần thêm thuộc tính phân biệt
+hạt với ô cứng để cập nhật chuyển động và giữ thuộc tính này khi kéo hàng.
+
+\paragraph{Tích hợp và kiểm chứng.}
+Duyệt từ dưới lên để mỗi hạt dịch tối đa một hàng mỗi nhịp. Dùng hạt giống cố định khi kiểm thử thứ tự thử
+hai hướng chéo. Khi ghép với lưới trụ, chuẩn hóa cột đích của hạt trước khi dò và ghi ô qua mép.
+Trong giai đoạn lắng, chưa sinh khối mới. Khi bàn ổn định, xóa hàng đầy và kiểm tra lại sự
+ổn định nếu việc xóa hàng tạo khoảng trống. Kiểm thử rơi thẳng, trượt chéo, bảo toàn số hạt trước khi xóa
+và sinh đúng một khối sau khi mô phỏng kết thúc.
+\end{minipage}\par\medskip
+
+\noindent\begin{minipage}{\linewidth}
+\subsubsection{Deckbuilder Roguelike}
+
+\paragraph{Luật và dữ liệu.}
+Cứ tích lũy đủ năm hàng đã xóa, người chơi chọn một trong ba thẻ. Bộ đếm giữ phần hàng vượt ngưỡng sang
+lượt sau. Prototype ưu tiên thẻ biến khối I kế tiếp thành bom và thẻ nhân đôi điểm nếu lượt xóa có hàng đủ số ô đỏ.
+Ngưỡng ô đỏ cần được xác nhận khi cân bằng. Các thẻ xóa chéo và lật bàn sẽ được đặc tả sau prototype.
+
+\paragraph{Tích hợp và kiểm chứng.}
+Màn chọn tạm dừng trọng lực và nhận phím mũi tên cùng Enter. Hiệu ứng bom áp dụng vào vùng $3 \times 3$
+quanh điểm nổ trong vùng chơi, nên ở góc vùng ảnh hưởng có thể nhỏ hơn chín ô. Hiệu ứng nhân điểm chỉ
+áp dụng một lần cho tổng điểm của lượt nếu có ít nhất một hàng đạt ngưỡng đỏ.
+Kiểm thử lượt xóa nhiều hàng vượt ngưỡng chọn thẻ, lượt có hai hàng nhưng chỉ một hàng đạt ngưỡng đỏ,
+bom sát biên và lưu kỷ lục Roguelike riêng với Classic.
+\end{minipage}\par\medskip
+
+\noindent\begin{minipage}{\linewidth}
+\subsubsection{Lưới động}
+
+\paragraph{Luật và tọa độ.}
+Chế độ lưới trụ nối mép trái với mép phải. Với vùng chơi gồm các cột từ 1 đến 10, cột $c$ được đưa về
+\texttt{1 + ((c - 1) \% 10 + 10) \% 10}. Biến thể dịch bàn xoay vòng các hàng một cột sau mỗi ba khối đã khóa.
+Bản Sandbox đầu tiên dùng lưới trụ để kiểm chứng tương tác với mô phỏng cát.
+
+\paragraph{Tích hợp và kiểm chứng.}
+Va chạm, khóa khối và khối bóng dùng cùng phép ánh xạ. Phép kiểm tra hàng đầy duyệt các cột đã chuẩn hóa của bàn.
+Hàng nằm ngoài vùng chơi vẫn bị chặn. Kiểm thử khối I đi qua cả hai mép, va chạm với ô ở phía đối diện
+và khớp vị trí giữa khối bóng với nơi khóa ở đường nối.
+\end{minipage}\par\medskip
+
+\noindent\begin{minipage}{\linewidth}
+\subsubsection{Hy sinh và Đúc khối}
+
+\paragraph{Luật và dữ liệu.}
+Nghiền khối bằng \phim{E} để nhận 25 năng lượng, tối đa 100, rồi chuyển sang khối kế tiếp.
+Đúc bằng \phim{F} mở danh sách bảy loại khối khi có ít nhất 50 năng lượng.
+Khi chọn xong, trừ 50 năng lượng và cập nhật khối xem trước. Khối đang điều khiển giữ nguyên.
+
+\paragraph{Tích hợp và kiểm chứng.}
+Tầng nhập liệu nhận diện E và F thành hai thao tác riêng. \texttt{Game} cập nhật ô xem trước để ván sau thao tác
+tiếp tục theo luồng sinh khối thông thường. Màn chọn giữ trọng lực ở trạng thái tạm dừng và chỉ trừ năng lượng
+khi xác nhận. Nghiền khối chuyển thẳng sang khối kế tiếp, không phát sự kiện khóa và không tăng bộ đếm đòn đánh của quái.
+Kiểm thử giới hạn 100, thiếu năng lượng, hủy chọn, khớp khối xem trước với khối xuất hiện và nghiền sát mốc quái tấn công.
+\end{minipage}\par\medskip
+
+\noindent\begin{minipage}{\linewidth}
+\subsubsection{Tetris-RPG hoặc Thủ thành}
+
+\paragraph{Luật và dữ liệu.}
+Ô Z màu đỏ gây sát thương, ô J màu xanh tăng giáp và ô O màu vàng cộng tài nguyên khi xóa hàng.
+Quái có điểm máu và tấn công sau mỗi tám lần khóa khối. Giáp hấp thụ đòn đánh trước.
+Nếu thiếu giáp, một hàng rác được đẩy lên từ đáy. Sát thương của quái và mục đích sử dụng vàng là tham số cần cân bằng.
+
+\paragraph{Tích hợp và kiểm chứng.}
+Đếm ký hiệu Z, J và O từ nội dung hàng trước khi xóa. Tầng luật chơi dùng dữ liệu này trực tiếp để áp dụng
+tài nguyên, đồng thời giữ sự kiện nháy hàng cho phần hiển thị. Kiểm thử ba ô đỏ cho ba đơn vị sát thương,
+đòn đánh đúng lần khóa thứ tám và trường hợp hàng rác đẩy ô vượt khỏi vùng chơi.
+Quy tắc xử lý tràn cần được thống nhất trước khi ghép với Roguelike.
+\end{minipage}\par\medskip
+
+\subsection{Lộ trình thử nghiệm và tiêu chí đạt}
+
+\begin{longtable}{|L{3.5cm}|L{6.6cm}|L{4.1cm}|}
+\hline
+\rowcolor{headgray}\textbf{Mốc} & \textbf{Phạm vi bàn giao} & \textbf{Bằng chứng đạt} \\ \hline
+\endhead
+Nền Classic & Giữ luồng khóa, xóa, tính điểm và sinh khối khi danh sách module rỗng. &
+105 phép kiểm tra hiện có đạt sau tích hợp. \\ \hline
+Prototype 1 & Thử Deckbuilder và lưới trụ trên nền Classic. & Chọn thẻ, xử lý ngưỡng xóa hàng, kiểm tra cả hai mép. \\ \hline
+Prototype 2 & Thử cát riêng trước, sau đó ghép với lưới trụ thành Sandbox. &
+Bàn lắng được và chỉ sinh một khối tiếp theo. \\ \hline
+Thử nghiệm Roguelike & Ghép Deckbuilder, Hy sinh và Đúc khối với Tetris-RPG sau khi từng module đạt riêng. &
+Điểm, tài nguyên, hàng rác và màn chọn xử lý đúng thứ tự. \\ \hline
+\end{longtable}
+
+\paragraph{Các điểm cần xác nhận khi chơi thử.}
+Đo thời gian chờ mô phỏng lắng, độ rõ của khối vắt qua mép và mức 25/50 năng lượng.
+Với cửa sổ 80×25, thử màn chọn và bảng tài nguyên cùng lúc để xác định thông tin cần ưu tiên.
+Các mốc trên là thứ tự kiểm chứng đề xuất. Lịch thực hiện phụ thuộc kết quả của từng prototype.
