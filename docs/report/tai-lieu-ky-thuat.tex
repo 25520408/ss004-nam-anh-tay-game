@@ -147,7 +147,7 @@ Ghi đè vào các vị trí cần hiển thị và dùng bộ đệm đầu ra 
 
 \subsection{Kết quả kiểm thử và giới hạn}
 
-Lần kiểm tra ngày 27/11/2026 trên Windows dùng \texttt{build.bat test} và \texttt{build.bat}.
+Các lần kiểm tra từ ngày 27/11 đến 03/12/2026 trên Windows dùng \texttt{build.bat test} và \texttt{build.bat}.
 Tệp \texttt{tests/test\_game.cpp} có 17 hàm kiểm thử với 105 phép kiểm tra, bao gồm phép xoay,
 va chạm, xóa hàng, tính điểm, ngưỡng tốc độ, vị trí khối bóng, kết thúc ván và tạm dừng.
 
@@ -160,6 +160,7 @@ PR \#13: âm thanh (\texttt{fb915ef}) & Thành công & 105/105 đạt \\ \hline
 PR \#14: màn thua mới (\texttt{445f42f}) & Thành công & 105/105 đạt \\ \hline
 \texttt{develop} sau khi gộp PR \#14 (\texttt{06b33f7}), ngày 01/12 & Thành công & 105/105 đạt \\ \hline
 \texttt{develop} gộp thử PR \#13 bản sửa (\texttt{2c8bcff}), ngày 01/12 & Thành công & 105/105 đạt \\ \hline
+\texttt{develop} gộp thử PR \#13 và PR \#17 (\texttt{8989b88}), ngày 03/12 & Thành công & 105/105 đạt \\ \hline
 \end{tabular}
 \end{center}
 
@@ -178,5 +179,6 @@ Giao diện, hiệu ứng, âm thanh và thao tác bàn phím cần ca chơi th�
   \item \textbf{PR \#14, màn thua.} Bản \texttt{445f42f} đổi cách trình bày màn thua và hiển thị kỷ lục.
         Điều kiện chỉ cập nhật khi điểm mới cao hơn đã có trong v0.2. Nhóm trưởng chơi thử trên Windows, đổi ký
         hiệu sao thành hình thoi vì font Consolas không có ký tự sao, rồi gộp vào \texttt{develop} ngày 30/11.
-        Hàm \texttt{drawGreyOut} và hằng \texttt{GREY\_STEP\_MS} của hiệu ứng cũ vẫn còn trong mã, cần dọn.
+        Hàm \texttt{drawGreyOut} và hằng \texttt{GREY\_STEP\_MS} của hiệu ứng cũ còn sót lại trong mã.
+        PR \#17 (01/12) xóa hai phần này và bỏ tham số mặc định của \texttt{drawGameOver}; PR đang chờ gộp.
 \end{itemize}
