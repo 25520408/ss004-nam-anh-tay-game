@@ -12,7 +12,6 @@ namespace {
 const char* HIGHSCORE_FILE = "highscore.txt";
 const int FLASH_MS = 200;        // hang bi xoa nhay trang 0,2 giay
 const int BANNER_MS = 1000;      // chu "CAP N!" hien 1 giay
-const int GREY_STEP_MS = 50;     // (khong con dung: man thua da doi sang lop phu mo)
 const int BLINK_MS = 450;        // MOI: khung "KY LUC MOI!" nhap nhay moi 0,45 giay
 
 long long nowMs() {
@@ -47,7 +46,7 @@ bool gameOver(const Game& game, int& best) {
         saveBest(best);
     }
 
-    // Hieu ung: lop phu #0F1020 70% (thay cho vong drawGreyOut cu), roi hop ket qua mo ra.
+    // Hieu ung: lop phu #0F1020 70%, roi hop ket qua mo ra.
     renderer::drawGameOverFade(game);
     renderer::drawGameOverOpen();
     while (console::readKey() != KEY_NONE) {}   // bo phim dang bam do luc thua

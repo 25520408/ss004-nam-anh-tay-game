@@ -447,11 +447,6 @@ void drawClearFlash(const Board& before, const std::vector<int>& rows) {
     console::resetColor();
 }
 
-void drawGreyOut(const Game& game, int fromRow) {
-    drawBoardCells(game.getBoard(), &game, fromRow);
-    console::resetColor();
-}
-
 void drawGameOverFade(const Game& game) {
     if (!console::hasTrueColor()) {
         drawBoardCells(game.getBoard(), nullptr, 0);
